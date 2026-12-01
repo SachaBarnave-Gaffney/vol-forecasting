@@ -1,0 +1,139 @@
+"""Expanding-window out-of-sample evaluation, Diebold-Mariano tests and a 99% Value-at-Risk backtest."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+from . import features as F
+from .measures import garman_klass, log_returns, mse, qlike
+from .models import BENCHMARK, all_models
+
+
+def forecast(prices: pd.DataFrame, horizon: int, test_start: str = "2008-01-01", refit_every: int = 63,
+             models=None) -> pd.DataFrame:
+    """Out-of-sample forecasts for every day from `test_start`. Models are re-fitted every `refit_every` days on
+    all data whose target window has fully ended (no look-ahead), then frozen until the next refit."""
+    models = models or all_models()
+    data = F.build(prices, horizon)
+    rv = garman_klass(prices)
+    data["_rv_252"] = rv.rolling(252).mean().reindex(data.index)
+    data["_ewma"] = rv.ewm(alpha=0.06, adjust=False).mean().reindex(data.index)
+    data = data.dropna(subset=["_rv_252"])
+    returns = log_returns(prices.Close)
+    test_idx = np.flatnonzero(data.index >= pd.Timestamp(test_start))
+    if len(test_idx) == 0:
+        raise ValueError("No test days after test_start")
+    out = []
+    for block_start in range(test_idx[0], len(data), refit_every):
+        block = data.iloc[block_start:block_start + refit_every]
+        # Training rows: their target (days t+1..t+h) must end before the first test day.
+        train = data.iloc[:max(block_start - horizon, 0)]
+        preds = {"target": block.target.to_numpy(), "ret_next": block.ret_next.to_numpy()}
+        for mdl in models:
+            preds[mdl.name] = mdl.fit(train, returns, horizon).predict(block, returns, horizon)
+        out.append(pd.DataFrame(preds, index=block.index))
+    return pd.concat(out)
+
+
+def newey_west_var(d: np.ndarray, lag: int) -> float:
+    d = d - d.mean()
+    n = len(d)
+    v = d @ d / n
+    for k in range(1, lag + 1):
+        v += 2 * (1 - k / (lag + 1)) * (d[k:] @ d[:-k]) / n
+    return v
+
+
+def diebold_mariano(loss_a: np.ndarray, loss_b: np.ndarray, horizon: int = 1) -> tuple[float, float]:
+    """DM test of equal predictive accuracy; negative statistic = model a has lower loss than b."""
+    d = np.asarray(loss_a) - np.asarray(loss_b)
+    n = len(d)
+    lag = max(horizon - 1, int(np.floor(4 * (n / 100) ** (2 / 9))))
+    stat = d.mean() / np.sqrt(newey_west_var(d, lag) / n)
+    return float(stat), float(2 * stats.norm.sf(abs(stat)))
+
+
+def score(preds: pd.DataFrame, horizon: int) -> pd.DataFrame:
+    """Average MSE and QLIKE per model, ratio to the HAR benchmark, and DM tests against HAR."""
+    y = preds.target.to_numpy()
+    models = [c for c in preds.columns if c not in ("target", "ret_next")]
+    bench_q, bench_m = qlike(y, preds[BENCHMARK]), mse(y, preds[BENCHMARK])
+    rows = []
+    for name in models:
+        f = np.maximum(preds[name].to_numpy(), 1e-10)
+        lq, lm = qlike(y, f), mse(y, f)
+        dm_q, p_q = (np.nan, np.nan) if name == BENCHMARK else diebold_mariano(lq, bench_q, horizon)
+        dm_m, p_m = (np.nan, np.nan) if name == BENCHMARK else diebold_mariano(lm, bench_m, horizon)
+        rows.append({"model": name, "qlike": lq.mean(), "mse": lm.mean(),
+                     "qlike_vs_har": lq.mean() / bench_q.mean(), "mse_vs_har": lm.mean() / bench_m.mean(),
+                     "dm_qlike": dm_q, "p_qlike": p_q, "dm_mse": dm_m, "p_mse": p_m})
+    return pd.DataFrame(rows)
+
+
+# --- Value-at-Risk backtest --------------------------------------------------------------------
+def kupiec(hits: np.ndarray, p: float) -> float:
+    """Kupiec (1995) proportion-of-failures test: p-value that the hit rate equals p."""
+    n, x = len(hits), int(hits.sum())
+    if x in (0, n):
+        ll_alt = 0.0
+    else:
+        pi = x / n
+        ll_alt = (n - x) * np.log(1 - pi) + x * np.log(pi)
+    ll_null = (n - x) * np.log(1 - p) + x * np.log(p)
+    return float(stats.chi2.sf(-2 * (ll_null - ll_alt), 1))
+
+
+def christoffersen(hits: np.ndarray) -> float:
+    """Christoffersen (1998) independence test: p-value that hits do not cluster."""
+    h = hits.astype(int)
+    n00 = ((h[:-1] == 0) & (h[1:] == 0)).sum()
+    n01 = ((h[:-1] == 0) & (h[1:] == 1)).sum()
+    n10 = ((h[:-1] == 1) & (h[1:] == 0)).sum()
+    n11 = ((h[:-1] == 1) & (h[1:] == 1)).sum()
+    if n01 + n11 == 0:
+        return 1.0
+
+    def safe_ll(n_0, n_1, pi):
+        out = 0.0
+        if n_0:
+            out += n_0 * np.log(1 - pi)
+        if n_1:
+            out += n_1 * np.log(pi)
+        return out
+
+    pi0 = n01 / max(n00 + n01, 1)
+    pi1 = n11 / max(n10 + n11, 1)
+    pi = (n01 + n11) / (n00 + n01 + n10 + n11)
+    ll_alt = safe_ll(n00, n01, pi0) + safe_ll(n10, n11, pi1)
+    ll_null = safe_ll(n00 + n10, n01 + n11, pi)
+    return float(stats.chi2.sf(-2 * (ll_null - ll_alt), 1))
+
+
+def var_backtest(preds: pd.DataFrame, alpha: float = 0.01, warmup: int = 250) -> pd.DataFrame:
+    """1-day 99% VaR from each model's variance forecast.
+
+    The forecast (on the Garman-Klass scale) is mapped to return variance with a scale factor, and the 1%
+    quantile of standardised returns is taken either from the normal distribution or from the empirical
+    distribution of past standardised returns (filtered historical simulation). Both the scale and the empirical
+    quantile use only returns observed before each day (expanding window, first `warmup` days dropped)."""
+    r = preds.ret_next.to_numpy()
+    models = [c for c in preds.columns if c not in ("target", "ret_next")]
+    z = stats.norm.ppf(alpha)
+    rows = []
+    for name in models:
+        f = np.maximum(preds[name].to_numpy(), 1e-10)
+        scale = (pd.Series(r**2).expanding().mean().shift(1) / pd.Series(f).expanding().mean().shift(1)).to_numpy()
+        sd = np.sqrt(f * scale)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            std_ret = pd.Series(r / sd)
+        q_emp = std_ret.expanding(min_periods=warmup).quantile(alpha).shift(1).to_numpy()
+        ok = np.arange(len(r)) >= warmup
+        for method, q in (("Normal", z), ("Filtered historical", q_emp)):
+            var = (q * sd)[ok]
+            hits = r[ok] < var
+            rows.append({"model": name, "method": method, "days": int(ok.sum()), "breaches": int(hits.sum()),
+                         "breach_rate": hits.mean(), "kupiec_p": kupiec(hits, alpha),
+                         "independence_p": christoffersen(hits)})
+    return pd.DataFrame(rows)

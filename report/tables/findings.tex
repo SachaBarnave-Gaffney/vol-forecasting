@@ -1,0 +1,7 @@
+\begin{itemize}
+  \item Best model on average (QLIKE): \textbf{HAR + extra inputs (linear)}, 15.2\% lower loss than HAR.
+  \item Same inputs and same log target as log-HAR: gradient boosting 13.2\% higher loss than log-HAR, random forest 10.7\% higher loss than log-HAR $\rightarrow$ a flexible model alone did not help.
+  \item Extra information in a linear model (returns, leverage, longer history): 5.1\% lower loss than log-HAR.
+  \item Same extra information, flexible model: gradient boosting 18.0\% higher loss than the linear model.
+  \item Significantly better than HAR (Diebold--Mariano, QLIKE, 5\%): GJR-GARCH (asymmetric) in 2/6 cases, HAR (log) in 5/6 cases, Random forest (HAR inputs) in 2/6 cases, Gradient boosting (HAR inputs) in 1/6 cases, HAR + extra inputs (linear) in 5/6 cases, Gradient boosting (all inputs) in 2/6 cases.
+\end{itemize}
