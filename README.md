@@ -1,6 +1,6 @@
 # Is it the model or the information? Forecasting stock-index volatility
 
-[![CI](https://github.com/YOUR_GITHUB_USERNAME/vol-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/vol-forecasting/actions/workflows/ci.yml)
+[![CI](https://github.com/SachaBarnave-Gaffney/vol-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/SachaBarnave-Gaffney/vol-forecasting/actions/workflows/ci.yml)
 
 Ten volatility forecasts for the **S&P 500** and **NASDAQ Composite**, compared strictly out of sample over
 **2008–2018** (2,768 trading days) at 1-day, 1-week and 1-month horizons: benchmarks, GARCH, GJR-GARCH, HAR
