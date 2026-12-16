@@ -1,9 +1,11 @@
-"""Expanding-window out-of-sample evaluation, Diebold-Mariano tests and a 99% Value-at-Risk backtest."""
+"""Expanding-window out-of-sample evaluation, Diebold-Mariano tests, the Model Confidence Set and a backtest of
+99% Value-at-Risk and Expected Shortfall."""
 
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from arch.bootstrap import MCS
 from scipy import stats
 
 from . import features as F
@@ -12,22 +14,24 @@ from .models import BENCHMARK, all_models
 
 
 def forecast(prices: pd.DataFrame, horizon: int, test_start: str = "2008-01-01", refit_every: int = 63,
-             models=None) -> pd.DataFrame:
-    """Out-of-sample forecasts for every day from `test_start`. Models are re-fitted every `refit_every` days on
-    all data whose target window has fully ended (no look-ahead), then frozen until the next refit."""
+             models=None, test_end: str | None = None, measure=garman_klass, vix=None) -> pd.DataFrame:
+    """Out-of-sample forecasts for every day from `test_start` (to the day before `test_end`). Models are
+    re-fitted every `refit_every` days on all data whose target window has fully ended (no look-ahead), then frozen
+    until the next refit."""
     models = models or all_models()
-    data = F.build(prices, horizon)
-    rv = garman_klass(prices)
+    data = F.build(prices, horizon, measure, vix)
+    rv = measure(prices)
     data["_rv_252"] = rv.rolling(252).mean().reindex(data.index)
     data["_ewma"] = rv.ewm(alpha=0.06, adjust=False).mean().reindex(data.index)
     data = data.dropna(subset=["_rv_252"])
     returns = log_returns(prices.Close)
     test_idx = np.flatnonzero(data.index >= pd.Timestamp(test_start))
+    stop = len(data) if test_end is None else int((data.index < pd.Timestamp(test_end)).sum())
     if len(test_idx) == 0:
         raise ValueError("No test days after test_start")
     out = []
-    for block_start in range(test_idx[0], len(data), refit_every):
-        block = data.iloc[block_start:block_start + refit_every]
+    for block_start in range(test_idx[0], stop, refit_every):
+        block = data.iloc[block_start:min(block_start + refit_every, stop)]
         # Training rows: their target (days t+1..t+h) must end before the first test day.
         train = data.iloc[:max(block_start - horizon, 0)]
         preds = {"target": block.target.to_numpy(), "ret_next": block.ret_next.to_numpy()}
@@ -79,14 +83,25 @@ PAIRS = [("Random forest (HAR inputs)", "HAR (log)"),
          ("Gradient boosting (all inputs)", "HAR + extra inputs (linear)")]
 
 
-def compare_pairs(preds: pd.DataFrame, horizon: int) -> pd.DataFrame:
+def compare_pairs(preds: pd.DataFrame, horizon: int, pairs=None) -> pd.DataFrame:
     """Diebold-Mariano tests (QLIKE) between models that differ only in flexibility or only in information."""
     rows = []
-    for a, b in PAIRS:
+    for a, b in pairs or PAIRS:
         la, lb = qlike(preds.target, preds[a]), qlike(preds.target, preds[b])
         dm, p = diebold_mariano(la, lb, horizon)
         rows.append({"model": a, "against": b, "qlike_ratio": la.mean() / lb.mean(), "dm": dm, "p": p})
     return pd.DataFrame(rows)
+
+
+def confidence_set(preds: pd.DataFrame, horizon: int, reps: int = 5000) -> pd.Series:
+    """Model Confidence Set (Hansen, Lunde and Nason 2011) on QLIKE: p-value per model. Models with p >= 0.10 form
+    the 90% set, which contains the best model with 90% probability. Stationary bootstrap, mean block of
+    max(22, 2h) days."""
+    models = [c for c in preds.columns if c not in ("target", "ret_next")]
+    losses = pd.DataFrame({m: qlike(preds.target, preds[m]) for m in models})
+    mcs = MCS(losses, size=0.10, reps=reps, block_size=max(22, 2 * horizon), seed=0)
+    mcs.compute()
+    return mcs.pvalues["Pvalue"].reindex(models).rename("mcs_p")
 
 
 # --- Value-at-Risk backtest --------------------------------------------------------------------
@@ -128,29 +143,77 @@ def christoffersen(hits: np.ndarray) -> float:
     return float(stats.chi2.sf(-2 * (ll_null - ll_alt), 1))
 
 
-def var_backtest(preds: pd.DataFrame, alpha: float = 0.01, warmup: int = 250) -> pd.DataFrame:
-    """1-day 99% VaR from each model's variance forecast.
+def dynamic_quantile(hits: np.ndarray, var: np.ndarray, p: float, lags: int = 4, sims: int = 2000) -> float:
+    """Engle and Manganelli (2004) dynamic quantile test: p-value that breaches cannot be predicted from a constant,
+    the last `lags` breaches and today's VaR. With a 1% VaR breaches are rare and the chi-square limit is poor, so
+    the p-value is simulated with independent breaches of probability p (VaR path held fixed)."""
+    v = (var - var.mean()) / var.std()
 
-    The forecast (on the Garman-Klass scale) is mapped to return variance with a scale factor, and the 1%
-    quantile of standardised returns is taken either from the normal distribution or from the empirical
-    distribution of past standardised returns (filtered historical simulation). Both the scale and the empirical
-    quantile use only returns observed before each day (expanding window, first `warmup` days dropped)."""
+    def stat(h):
+        h = h.astype(float) - p
+        X = np.column_stack([np.ones(len(h) - lags), *(h[lags - k:-k] for k in range(1, lags + 1)), v[lags:]])
+        xy = X.T @ h[lags:]
+        return xy @ np.linalg.pinv(X.T @ X) @ xy / (p * (1 - p))
+
+    rng = np.random.default_rng(0)
+    null = np.array([stat(rng.random(len(hits)) < p) for _ in range(sims)])
+    return float((1 + (null >= stat(hits)).sum()) / (1 + sims))
+
+
+def shortfall_test(excess: np.ndarray, reps: int = 10000) -> float:
+    """McNeil and Frey (2000): on breach days, (return - ES) / volatility should average zero. One-sided bootstrap
+    p-value against losses being worse than the Expected Shortfall."""
+    n = len(excess)
+    if n < 2 or excess.std() == 0:
+        return float("nan")
+
+    def t(x):
+        sd = x.std(axis=-1, ddof=1)
+        return x.mean(axis=-1) / np.where(sd > 0, sd, np.inf) * np.sqrt(n)
+
+    centred = excess - excess.mean()
+    draws = centred[np.random.default_rng(0).integers(0, n, (reps, n))]
+    return float((1 + (t(draws) <= t(excess)).sum()) / (1 + reps))
+
+
+def tail_paths(r: np.ndarray, f: np.ndarray, first: int, alpha: float) -> tuple[np.ndarray, ...]:
+    """Volatility of returns implied by the variance forecasts `f`, and the empirical `alpha` quantile and tail mean
+    of past standardised returns from day `first` on. Values for day i use returns before day i only."""
+    scale = (pd.Series(r**2).expanding().mean().shift(1) / pd.Series(f).expanding().mean().shift(1)).to_numpy()
+    sd = np.sqrt(f * scale)
+    std = r / sd
+    q, es = np.full(len(r), np.nan), np.full(len(r), np.nan)
+    for i in range(first, len(r)):
+        past = std[1:i]                                      # the first day has no scale yet
+        q[i] = np.quantile(past, alpha)
+        es[i] = past[past <= q[i]].mean()
+    return sd, q, es
+
+
+def var_backtest(preds: pd.DataFrame, start: str, alpha: float = 0.01) -> pd.DataFrame:
+    """1-day 99% VaR and Expected Shortfall from each model's variance forecast, tested from `start`.
+
+    The forecast (on the Garman-Klass scale) is mapped to return variance with a scale factor, and the tail of
+    standardised returns is taken either from the normal distribution or from the empirical distribution of past
+    standardised returns (filtered historical simulation). The scale and the tail use only returns observed
+    before each day (expanding window); `preds` must therefore begin well before `start`."""
     r = preds.ret_next.to_numpy()
+    ok = preds.index >= pd.Timestamp(start)
+    if (~ok).sum() < 250:
+        raise ValueError("Need at least 250 forecasts before `start` to initialise the scale and the quantile")
     models = [c for c in preds.columns if c not in ("target", "ret_next")]
     z = stats.norm.ppf(alpha)
     rows = []
     for name in models:
         f = np.maximum(preds[name].to_numpy(), 1e-10)
-        scale = (pd.Series(r**2).expanding().mean().shift(1) / pd.Series(f).expanding().mean().shift(1)).to_numpy()
-        sd = np.sqrt(f * scale)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            std_ret = pd.Series(r / sd)
-        q_emp = std_ret.expanding(min_periods=warmup).quantile(alpha).shift(1).to_numpy()
-        ok = np.arange(len(r)) >= warmup
-        for method, q in (("Normal", z), ("Filtered historical", q_emp)):
-            var = (q * sd)[ok]
-            hits = r[ok] < var
+        sd, q_emp, es_emp = tail_paths(r, f, int((~ok).sum()), alpha)
+        std = r / sd
+        for method, q, es in (("Normal", np.full(len(r), z), np.full(len(r), -stats.norm.pdf(z) / alpha)),
+                              ("Filtered historical", q_emp, es_emp)):
+            hits = (std < q)[ok]
+            excess = (std - es)[ok][hits]
             rows.append({"model": name, "method": method, "days": int(ok.sum()), "breaches": int(hits.sum()),
                          "breach_rate": hits.mean(), "kupiec_p": kupiec(hits, alpha),
-                         "independence_p": christoffersen(hits)})
+                         "consecutive": int((hits[1:] & hits[:-1]).sum()), "independence_p": christoffersen(hits),
+                         "dq_p": dynamic_quantile(hits, (q * sd)[ok], alpha), "es_p": shortfall_test(excess)})
     return pd.DataFrame(rows)

@@ -18,20 +18,25 @@
 \maketitle
 
 \begin{abstract}
-I compare ten one-day, one-week and one-month volatility forecasts for the S\&P~500 and the NASDAQ Composite over
-2008--2018, from simple benchmarks and GARCH models to the HAR model and tree-based machine learning. To separate
-the effect of a more flexible \emph{model} from that of more \emph{information}, machine-learning models are run
-twice: once with exactly the inputs of the HAR benchmark, and once with extra inputs. Forecasts are made strictly
-out of sample, scored with the QLIKE and MSE losses and compared with Diebold--Mariano tests. The forecasts are
-then turned into 99\% one-day Value-at-Risk and backtested.
+I compare ten volatility forecasts for the S\&P~500 and the NASDAQ Composite at horizons of one day, one week and one
+month over 2008--2018. To separate the effect of a more flexible \emph{model} from that of more \emph{information},
+gradient boosting is run twice: with exactly the inputs of the HAR benchmark, and with extra inputs. With the inputs
+held fixed, gradient boosting has a 13\% higher QLIKE loss than a linear model in logs (log-HAR), and is significantly
+worse in all six index--horizon cases. Extra inputs lower the loss of the linear model by 5\% on average (7\% at one day,
+not significant at one month), and past returns account for all of this gain. On 2019--2026 boosting still
+never beats the linear models, but the gap is small and mostly not significant. In a 99\% Value-at-Risk backtest that
+includes 2008, normal quantiles fail for every model; filtered historical simulation is much better but breaches remain
+predictable.
 \end{abstract}
 
 \section{Question}
-Machine learning is often claimed to beat classic econometric models. But a fair comparison must hold the
-information set fixed: if a gradient-boosted model wins because it sees more data, the gain says nothing about the
-model itself. This study asks two questions: (1) given the \emph{same} inputs, does a flexible model forecast
-volatility better than a linear one? (2) how much do \emph{extra} inputs add, and does a flexible model use them
-better than a linear one?
+Does machine learning forecast volatility better than classic econometric models? The evidence is mixed.
+Christensen et al.\ \citep{christensen2023} find that off-the-shelf machine learning beats the HAR model for 29 US stocks,
+even with only the three HAR inputs. Branco et al.\ \citep{branco2024} find that extra predictors help, but that nonlinear
+models do not significantly beat linear ones. A fair comparison must hold the information set fixed: if a boosted model
+wins because it sees more data, the gain says nothing about the model itself. This study asks two questions: (1) given
+the \emph{same} inputs, does a flexible tree-based model forecast better than a linear one? (2) how much do \emph{extra}
+inputs add, which ones matter, and does a flexible model use them better than a linear one?
 
 \section{Data and target}
 Daily open, high, low and close prices of the S\&P~500 and NASDAQ Composite from January 1999 to December 2018
@@ -43,6 +48,11 @@ variance is measured with the Garman--Klass estimator \citep{garman1980},
 which uses the intraday range and is several times more efficient than squared returns. The forecasting target for
 horizon $h \in \{1, 5, 22\}$ trading days is the average variance over the next $h$ days,
 $y_t^{(h)} = \frac1h\sum_{i=1}^{h}\hat\sigma^2_{t+i}$.
+
+One feature of the data matters. In the S\&P~500 series the open equals the previous close on 90\% of days before 2007
+but on only 6\% of days from 2008. Early opening prices are therefore not true opens. This affects both the estimator and
+the overnight-gap input, so Section~\ref{sec:robust} repeats the results with the Parkinson estimator
+\citep{parkinson1980}, which uses only the high and the low, and without the gap.
 
 \section{Models}
 \textbf{Benchmarks.} The 1-year historical mean and the RiskMetrics EWMA,
@@ -66,9 +76,10 @@ on the same three log variances and the same log target as log-HAR.
 effect, cf.\ \citep{corsi2012}), the absolute return, the daily range and the overnight gap. They are given both to
 a linear log-HAR (ridge) and to gradient boosting.
 
-Hyper-parameters were fixed before looking at the test period; nothing was tuned on it. One
+The hyper-parameters of the ten models were fixed before looking at the test period; nothing was tuned on it. One
 correction was made after a first set of results: the GARCH scale factor was originally fitted on one-day variances at
-every horizon, which penalised GARCH at one month.
+every horizon, which penalised GARCH at one month. The checks of Section~\ref{sec:robust} were designed after the
+main results were known.
 
 \section{Evaluation}
 The test period is January 2008 -- December 2018 (2{,}768 days, including the 2008 crisis, the 2010 flash crash,
@@ -78,37 +89,62 @@ with MSE and with QLIKE \citep{patton2011},
 $L(y,f) = y/f - \ln(y/f) - 1$, which remains a valid ranking criterion when the target is a noisy proxy and
 penalises under-estimating risk more than over-estimating it. Differences are tested with the
 Diebold--Mariano test \citep{diebold1995} using a Newey--West variance, both against HAR and directly between models that
-differ only in flexibility or only in inputs.
+differ only in flexibility or only in inputs. Because many pairs are tested, I also report the 90\% Model Confidence Set
+\citep{hansen2011}, which compares all ten models jointly.
 
 \section{Results}
 \begin{table}[h]
 \centering\small
 \caption{QLIKE loss relative to HAR (below 1 = better). Bold: significantly better than HAR, $\dagger$:
-significantly worse (Diebold--Mariano, 5\%).}
+significantly worse (Diebold--Mariano, 5\%). $\star$: in the 90\% Model Confidence Set.}
 \resizebox{\linewidth}{!}{\input{tables/qlike.tex}}
 \end{table}
 
-\noindent\textbf{Main findings} (computed automatically from the results):
-\input{tables/findings.tex}
+\begin{itemize}
+\item \textbf{Same inputs: the flexible models lose.} Against log-HAR, gradient boosting has a 13.3\% higher loss on
+average and is significantly worse in 6 of 6 cases; the random forest has a 10.7\% higher loss and is worse in 5 of 6.
+\item \textbf{Extra inputs help the linear model.} Its loss is 5.1\% below log-HAR on average, significantly so at
+one day and one week on both indices, but not at one month.
+\item \textbf{Boosting does not use the extra inputs better.} With all inputs its loss is 18.3\% higher than that of the
+linear model, significantly in 6 of 6 cases.
+\item \textbf{Jointly,} the linear model with extra inputs is the only one in the Model Confidence Set in all six cases.
+At one month the set is wide: the data cannot separate it from GARCH, GJR-GARCH, HAR or log-HAR.
+\end{itemize}
+
+\noindent Ratios in Table~1 are relative to HAR in levels, the usual benchmark. It is a weak one here: from 2012 on, its
+one-day forecasts are 17\% (S\&P~500) and 26\% (NASDAQ) too high on average. The best model is 15.2\% better than HAR in
+levels, but about two thirds of that comes from taking logs. Log-HAR is the fairer reference.
 
 \begin{table}[h]
 \centering\small
-\caption{MSE loss relative to HAR (below 1 = better). Same notation as Table~1.}
+\caption{Which information matters? QLIKE loss relative to log-HAR when one group of inputs is added to it. Bold:
+significantly better (5\%).}
+\resizebox{\linewidth}{!}{\input{tables/ablation.tex}}
+\end{table}
+
+\noindent\textbf{Which information?} Returns and their negative parts alone give the whole gain (Table~2): volatility
+rises after falls in prices, the leverage effect. A longer history (the quarterly variance) adds nothing, so the three
+HAR terms already capture the persistence of volatility.
+
+\begin{table}[h]
+\centering\small
+\caption{MSE loss relative to HAR (below 1 = better). Bold and $\dagger$ as in Table~1.}
 \resizebox{\linewidth}{!}{\input{tables/mse.tex}}
 \end{table}
 
-\noindent\textbf{QLIKE and MSE disagree on the S\&P~500.} There the best QLIKE model, the linear HAR with extra inputs,
-has a higher MSE than HAR at all three horizons, although no difference is statistically significant. MSE is dominated
-by the few days with extreme variance: at the one-day horizon, three days in October and November 2008 account for about
-75\% of the gap. From 2009 on, the same model has a 4\% to 13\% lower MSE than HAR on the S\&P~500, depending on the
-horizon. Its advantage is therefore clear for proportional errors and in normal times, but not for the size of errors at
-the peak of a crisis. GJR-GARCH is the only model
-with a lower MSE than HAR at one day and one week on both indices.
+\noindent\textbf{QLIKE and MSE disagree on the S\&P~500.} There the best QLIKE model has a higher MSE than HAR at all three
+horizons, although no difference is statistically significant. MSE is dominated by the few days with extreme variance: at
+the one-day horizon, three forecasts in October and November 2008 account for more than the whole gap, and without them
+the model has a lower MSE than HAR. From 2009 on, the same
+model has a 4\% to 13\% lower MSE than HAR on the S\&P~500, depending on the horizon. Its advantage is therefore clear for
+proportional errors and in normal times, but not for the size of errors at the peak of a crisis.
 
-\noindent\textbf{Why do the flexible models lose?} On the S\&P~500 their one-day forecasts are too low on average: 80\%
-(gradient boosting, HAR inputs) and 84\% (random forest) of the mean realised variance, against 96\% for log-HAR. A
-likely reason is that trees cannot extrapolate beyond the values seen in training, and the variance of late 2008 had no
-precedent in the sample. QLIKE penalises such under-estimation heavily.
+\noindent\textbf{Why do the flexible models lose?} There are two parts. First, trees cannot extrapolate beyond the values
+seen in training, and the variance of late 2008 had no precedent in the sample: in 2008 the one-day forecasts of gradient
+boosting (HAR inputs) on the S\&P~500 average only 46\% of the realised variance, against 85\% for log-HAR. Second, this
+is not the whole story. From 2009 its average forecast is about right (101\%), yet it remains significantly worse at
+every horizon on the S\&P~500. A likely reason is that the relation between log variances is close to linear, so that
+extra flexibility mostly fits noise in a sample of a few thousand days.
 
 \begin{figure}[h]
 \centering
@@ -122,46 +158,97 @@ precedent in the sample. QLIKE penalises such under-estimation heavily.
 \caption{S\&P~500 one-day-ahead forecasts against realised volatility over the test period.}
 \end{figure}
 
-\section{Application: 99\% Value-at-Risk}
-Each one-day variance forecast is scaled to the variance of returns and turned into a 99\% VaR, using either the
-normal quantile or the empirical quantile of past standardised returns (filtered historical simulation). Both the
-scale and the quantile use only past data. The Kupiec test checks that losses exceed the VaR on 1\% of days; the
-Christoffersen test checks that breaches do not cluster \citep{kupiec1995,christoffersen1998}.
+\section{Robustness}\label{sec:robust}
+\begin{table}[h]
+\centering\small
+\caption{Robustness checks: QLIKE loss of the first model relative to the second. Bold: significantly better,
+$\dagger$: significantly worse (5\%).}
+\resizebox{\linewidth}{!}{\input{tables/robustness.tex}}
+\end{table}
+
+\noindent The obvious objection is that boosting was handicapped. Table~4 therefore changes one choice at a time: a much
+smaller boosted model (4 leaves per tree, 100 trees), a log-bias correction based on cross-validated instead of in-sample
+residuals, the Parkinson variance, no overnight gap, and a sample without 2008. The size of the gap changes, but its sign
+does not: boosting is worse than the linear model in every cell, and significantly in most. The smaller model is a
+single alternative, not the result of a search, so a carefully tuned model could still do better.
+
+\begin{table}[h]
+\centering\small
+\caption{Extension with Yahoo Finance data to November 2026, and the VIX as an extra input. QLIKE loss of the first model
+relative to the second; notation as in Table~4.}
+\resizebox{\linewidth}{!}{\input{tables/extension.tex}}
+\end{table}
+
+\noindent\textbf{Recent data.} Table~5 continues the same procedure to November 2026, which includes the 2020 crash and
+the 2022 bear market. The gain from returns at one day and one week is as large as before. The disadvantage of boosting shrinks
+to 3\% with the HAR inputs and 7\% with all inputs, and is significant in only 1 of 6 cases each. Longer training samples
+that now contain a crisis are a plausible reason. The careful conclusion is that boosting was clearly worse in
+2008--2018 and has been no better since.
+
+\noindent\textbf{Implied volatility.} Adding the VIX to the linear model lowers its S\&P~500 loss by a further 6\% to 10\% at
+one day and one week. The gain is smaller for the NASDAQ, as expected since the VIX is computed from S\&P~500 options. It
+does not make boosting competitive. One caveat: the VIX closes 15 minutes after the stock market, so it contains slightly
+more than the information available at the close.
+
+\section{Application: 99\% Value-at-Risk and Expected Shortfall}
+Each one-day variance forecast is scaled to the variance of returns and turned into a 99\% VaR and Expected Shortfall
+(ES), using either the normal distribution or past standardised returns (filtered historical simulation). The scale and
+the quantile use only past data. They are initialised on out-of-sample forecasts for 2004--2007, so that the backtest
+includes the 2008 crisis.
+
+Four tests are used. Kupiec: losses exceed the VaR on 1\% of days. Christoffersen: a breach does not make a breach the next
+day more likely \citep{kupiec1995,christoffersen1998}. Dynamic quantile (DQ): breaches cannot be predicted from the last
+four days' breaches and the VaR level \citep{engle2004}, with simulated $p$-values because breaches are rare. ES: on breach days,
+losses are not larger than the ES on average \citep{mcneil2000}.
 
 \begin{table}[h]
 \centering\footnotesize
-\caption{99\% one-day VaR backtest, 2009--2018 (first 250 test days used to initialise the scale and quantile).}
-\resizebox{\linewidth}{!}{\input{tables/var.tex}}
+\caption{99\% one-day VaR and ES backtest, 2008--2018, for five of the ten models. Consec.\ pairs: breaches on two
+consecutive days.}
+\input{tables/var.tex}
 \end{table}
 
-\noindent With normal quantiles most models breach too often. Filtered historical simulation corrects the number of
-breaches, but not their timing: on the S\&P~500 all ten models (five are shown) fail the independence test at 5\%, so
-breaches still cluster. A model can thus pass the Kupiec test and still understate risk in turbulent weeks.
+\noindent\textbf{Normal quantiles fail.} All ten models breach too often on both indices (1.4\% to 2.6\% of days), and all
+underestimate the ES.
+
+\noindent\textbf{Filtered historical simulation is better, not perfect.} On the S\&P~500 all ten models pass the Kupiec
+test. On the NASDAQ four of ten still breach too often. The DQ test rejects nine of ten models on the S\&P~500 and six of
+ten on the NASDAQ, so breaches remain partly predictable.
+
+\noindent\textbf{Clustering rests on few events.} The independence test also rejects nine of ten models on the S\&P~500, but
+each rejection comes from only two or three pairs of consecutive breaches, almost all in August 2015 and February 2018.
+Since all models share these episodes, this is not nine independent pieces of evidence.
 
 \section{Discussion and limitations}
-The comparison holds the information set fixed, so the two effects can be read separately in Table~1: moving from
-HAR to log-HAR, from log-HAR to the flexible models with the same inputs, and from log-HAR to the models with extra
-inputs. The study has clear limits: two US indices only, whose
-daily returns have a correlation of 0.89, so the six cases are not independent evidence; a range-based daily proxy instead of intraday realised
-variance (before 2007 the S\&P~500 open often equals the previous close, which makes the estimator rely more on the
-range), one fixed set of hyper-parameters, a bias correction for gradient boosting
-that relies on in-sample residuals, and quarterly rather than daily re-estimation. Natural next steps are
-intraday realised variance, more asset classes (the code can download any Yahoo Finance ticker) and the Model
-Confidence Set to compare all models jointly.
+For these indices, better information was worth more than a more flexible model. The useful information is economic:
+the leverage effect and, for the S\&P~500, the risk priced in options.
 
-\paragraph{Acknowledgement.} Claude Code (Anthropic)  was used to help with coding and general review.
+The study has clear limits. It covers two US indices whose daily returns have a correlation of 0.89, so the six cases are
+not independent evidence. The target is a range-based daily proxy, not intraday realised variance. Only tree-based models
+were tested, with two settings for boosting, so nothing is said about neural networks. Models are re-estimated
+quarterly rather than daily. Natural next steps are intraday data, more asset classes and a panel of stocks, where
+flexible models have more data to learn from.
+
+\paragraph{Acknowledgement.} Claude Code (Anthropic) was used to help with coding, to review the project and to edit the
+report.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1pt}
 \bibitem{bollerslev1986} T.~Bollerslev. Generalized autoregressive conditional heteroskedasticity. \emph{J.\ Econometrics}, 31:307--327, 1986.
+\bibitem{branco2024} R.~R.~Branco, A.~Rubesam and M.~Zevallos. Forecasting realized volatility: Does anything beat linear models? \emph{J.\ Empirical Finance}, 78:101524, 2024.
 \bibitem{breiman2001} L.~Breiman. Random forests. \emph{Machine Learning}, 45:5--32, 2001.
+\bibitem{christensen2023} K.~Christensen, M.~Siggaard and B.~Veliyev. A machine learning approach to volatility forecasting. \emph{J.\ Financial Econometrics}, 21:1680--1727, 2023.
 \bibitem{christoffersen1998} P.~Christoffersen. Evaluating interval forecasts. \emph{Int.\ Economic Review}, 39:841--862, 1998.
 \bibitem{corsi2009} F.~Corsi. A simple approximate long-memory model of realized volatility. \emph{J.\ Financial Econometrics}, 7:174--196, 2009.
 \bibitem{corsi2012} F.~Corsi and R.~Renò. Discrete-time volatility forecasting with persistent leverage effect and the link with continuous-time volatility modeling. \emph{J.\ Business \& Economic Statistics}, 30:368--380, 2012.
 \bibitem{diebold1995} F.~X.~Diebold and R.~S.~Mariano. Comparing predictive accuracy. \emph{J.\ Business \& Economic Statistics}, 13:253--263, 1995.
+\bibitem{engle2004} R.~F.~Engle and S.~Manganelli. CAViaR: Conditional autoregressive value at risk by regression quantiles. \emph{J.\ Business \& Economic Statistics}, 22:367--381, 2004.
 \bibitem{friedman2001} J.~H.~Friedman. Greedy function approximation: a gradient boosting machine. \emph{Annals of Statistics}, 29:1189--1232, 2001.
 \bibitem{garman1980} M.~B.~Garman and M.~J.~Klass. On the estimation of security price volatilities from historical data. \emph{J.\ Business}, 53:67--78, 1980.
 \bibitem{glosten1993} L.~R.~Glosten, R.~Jagannathan and D.~E.~Runkle. On the relation between the expected value and the volatility of the nominal excess return on stocks. \emph{J.\ Finance}, 48:1779--1801, 1993.
+\bibitem{hansen2011} P.~R.~Hansen, A.~Lunde and J.~M.~Nason. The model confidence set. \emph{Econometrica}, 79:453--497, 2011.
 \bibitem{kupiec1995} P.~Kupiec. Techniques for verifying the accuracy of risk measurement models. \emph{J.\ Derivatives}, 3:73--84, 1995.
+\bibitem{mcneil2000} A.~J.~McNeil and R.~Frey. Estimation of tail-related risk measures for heteroscedastic financial time series: an extreme value approach. \emph{J.\ Empirical Finance}, 7:271--300, 2000.
+\bibitem{parkinson1980} M.~Parkinson. The extreme value method for estimating the variance of the rate of return. \emph{J.\ Business}, 53:61--65, 1980.
 \bibitem{patton2011} A.~J.~Patton. Volatility forecast comparison using imperfect volatility proxies. \emph{J.\ Econometrics}, 160:246--256, 2011.
 \end{thebibliography}
 \end{document}

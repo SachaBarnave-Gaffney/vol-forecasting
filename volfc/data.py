@@ -47,7 +47,7 @@ def load_yahoo(tickers: dict[str, str] | None = None, start: str = "2000-01-01",
     DATA_DIR.mkdir(exist_ok=True)
     out = {}
     for name, ticker in tickers.items():
-        cache = DATA_DIR / f"{ticker.strip('^').replace('=', '_')}.csv"
+        cache = DATA_DIR / f"{ticker.strip('^').replace('=', '_')}_from{start}.csv"
         if cache.exists() and not refresh:
             df = pd.read_csv(cache, index_col=0, parse_dates=True)
         else:

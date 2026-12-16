@@ -2,7 +2,7 @@
 name = "volfc"
 version = "0.1.0"
 description = "Volatility forecasting: GARCH, HAR and machine learning compared out of sample, with a VaR backtest."
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

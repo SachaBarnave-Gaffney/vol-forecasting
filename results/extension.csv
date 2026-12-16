@@ -1,0 +1,61 @@
+model,against,qlike_ratio,dm,p,horizon,block,label,asset
+Gradient boosting (HAR inputs),HAR (log),1.1393970448984287,3.292062689309894,0.0009945543962617545,1,2008–2018,"Boosting / log-HAR, HAR inputs",S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.1158966814989433,3.4293192385287417,0.0006050973447256694,1,2008–2018,"Boosting / linear, all inputs",S&P 500
+HAR + extra inputs (linear),HAR (log),0.9269124976275459,-4.568252620947616,4.918070677263255e-06,1,2008–2018,"Linear, extra inputs / log-HAR",S&P 500
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.935517892611082,-4.1452343283690505,3.394663805242874e-05,1,2008–2018,"Linear, extra inputs + VIX / same without VIX",S&P 500
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.1259979987898832,3.3070474700933143,0.0009428491300979064,1,2008–2018,"Boosting / linear, all inputs + VIX",S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.0215880185075406,1.7276392704688326,0.08405291762118325,1,2019–2026,"Boosting / log-HAR, HAR inputs",S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0169939564678392,0.8962068469882065,0.3701422994923027,1,2019–2026,"Boosting / linear, all inputs",S&P 500
+HAR + extra inputs (linear),HAR (log),0.9247434392824361,-3.355850273163997,0.0007912139173720494,1,2019–2026,"Linear, extra inputs / log-HAR",S&P 500
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.9373597298267228,-3.9680603186892807,7.245999596553459e-05,1,2019–2026,"Linear, extra inputs + VIX / same without VIX",S&P 500
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.0296358204602916,1.5788646178152224,0.11436711319920023,1,2019–2026,"Boosting / linear, all inputs + VIX",S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.1906939446640965,2.8364984538011893,0.004561119921353227,5,2008–2018,"Boosting / log-HAR, HAR inputs",S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.2641684175445316,3.4732567702118393,0.0005141831798947193,5,2008–2018,"Boosting / linear, all inputs",S&P 500
+HAR + extra inputs (linear),HAR (log),0.9251294929183325,-4.331146489873676,1.483349500274012e-05,5,2008–2018,"Linear, extra inputs / log-HAR",S&P 500
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.9259078584076499,-3.2622267995596803,0.0011054066559700428,5,2008–2018,"Linear, extra inputs + VIX / same without VIX",S&P 500
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.255972925926827,3.628390036503872,0.0002851941762764109,5,2008–2018,"Boosting / linear, all inputs + VIX",S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.0094693742231335,0.47901789744645235,0.6319258963559209,5,2019–2026,"Boosting / log-HAR, HAR inputs",S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0809259593985563,1.842193932880323,0.06544678759345827,5,2019–2026,"Boosting / linear, all inputs",S&P 500
+HAR + extra inputs (linear),HAR (log),0.9032855567402447,-3.795809843667135,0.00014716226907981623,5,2019–2026,"Linear, extra inputs / log-HAR",S&P 500
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.8958394568861121,-3.3510446708736867,0.0008050731439869681,5,2019–2026,"Linear, extra inputs + VIX / same without VIX",S&P 500
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.0467862199207172,1.507845599882914,0.13159404834383048,5,2019–2026,"Boosting / linear, all inputs + VIX",S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.2024723994701523,2.812770619497968,0.004911667447916773,22,2008–2018,"Boosting / log-HAR, HAR inputs",S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.453457478307324,3.070901645947433,0.002134134376443778,22,2008–2018,"Boosting / linear, all inputs",S&P 500
+HAR + extra inputs (linear),HAR (log),0.9780025043730666,-1.3046034633623482,0.19202790835357686,22,2008–2018,"Linear, extra inputs / log-HAR",S&P 500
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.9702291721078441,-1.6230932359445747,0.10456947535260877,22,2008–2018,"Linear, extra inputs + VIX / same without VIX",S&P 500
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.3937040146162176,2.8298823804291335,0.004656511931165108,22,2008–2018,"Boosting / linear, all inputs + VIX",S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.039418026568394,1.2450506967434956,0.21311311551972234,22,2019–2026,"Boosting / log-HAR, HAR inputs",S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.191337848835538,1.379574847766543,0.16771758615053278,22,2019–2026,"Boosting / linear, all inputs",S&P 500
+HAR + extra inputs (linear),HAR (log),1.0090778619247929,0.2142814972010526,0.8303275460322572,22,2019–2026,"Linear, extra inputs / log-HAR",S&P 500
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.9085072390797923,-1.403605001240192,0.16043650502963291,22,2019–2026,"Linear, extra inputs + VIX / same without VIX",S&P 500
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.186637161442133,1.196217366358284,0.23161174555814945,22,2019–2026,"Boosting / linear, all inputs + VIX",S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.0912442948175678,4.176300368363612,2.9628853006334548e-05,1,2008–2018,"Boosting / log-HAR, HAR inputs",NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0691890990077837,2.939855770708892,0.0032836505681113396,1,2008–2018,"Boosting / linear, all inputs",NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.931037598598901,-4.990156044814,6.033053602781368e-07,1,2008–2018,"Linear, extra inputs / log-HAR",NASDAQ Composite
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.9852976491949665,-1.864550349208681,0.062244457906184915,1,2008–2018,"Linear, extra inputs + VIX / same without VIX",NASDAQ Composite
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.0706040845355145,2.628627844205989,0.008573012436727362,1,2008–2018,"Boosting / linear, all inputs + VIX",NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0351746931684411,3.0404647736515535,0.0023621332174047598,1,2019–2026,"Boosting / log-HAR, HAR inputs",NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.015995146115478,1.0448672184849224,0.29608434255699023,1,2019–2026,"Boosting / linear, all inputs",NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9317065328639029,-3.5903979201098823,0.0003301735203952713,1,2019–2026,"Linear, extra inputs / log-HAR",NASDAQ Composite
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.9704381714756906,-4.942654854528693,7.706584800189616e-07,1,2019–2026,"Linear, extra inputs + VIX / same without VIX",NASDAQ Composite
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.018843453975407,1.351209379627306,0.17662837081797123,1,2019–2026,"Boosting / linear, all inputs + VIX",NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.076459557814348,3.033399078678456,0.0024181557876166958,5,2008–2018,"Boosting / log-HAR, HAR inputs",NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0569635075811998,2.611194016931507,0.009022668936986401,5,2008–2018,"Boosting / linear, all inputs",NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9481500758533176,-4.5958505083879135,4.3098762530139694e-06,5,2008–2018,"Linear, extra inputs / log-HAR",NASDAQ Composite
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.987081059755827,-1.3512791950539051,0.176606013960806,5,2008–2018,"Linear, extra inputs + VIX / same without VIX",NASDAQ Composite
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.072903623588175,2.5813182017942022,0.009842381545093197,5,2008–2018,"Boosting / linear, all inputs + VIX",NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0288184693400584,1.4763240332605843,0.139856925324244,5,2019–2026,"Boosting / log-HAR, HAR inputs",NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0536207190591795,2.173930455044205,0.029710358449869526,5,2019–2026,"Boosting / linear, all inputs",NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9416430222525449,-2.922769086746416,0.003469337009566704,5,2019–2026,"Linear, extra inputs / log-HAR",NASDAQ Composite
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.9610912059686455,-2.8978779143609392,0.0037569680451645313,5,2019–2026,"Linear, extra inputs + VIX / same without VIX",NASDAQ Composite
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.0553477400623865,2.1572679087793825,0.030984795924884984,5,2019–2026,"Boosting / linear, all inputs + VIX",NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.093880858846409,2.022117957165716,0.0431641673080316,22,2008–2018,"Boosting / log-HAR, HAR inputs",NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.1357666867414768,2.276676662817913,0.02280554112125068,22,2008–2018,"Boosting / linear, all inputs",NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9871915914026105,-0.6746307772069001,0.4999103741027219,22,2008–2018,"Linear, extra inputs / log-HAR",NASDAQ Composite
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),1.0026012596627842,0.28892633799650924,0.7726377480519533,22,2008–2018,"Linear, extra inputs + VIX / same without VIX",NASDAQ Composite
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.1381191246593145,2.418576013360563,0.015581389708269942,22,2008–2018,"Boosting / linear, all inputs + VIX",NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0335694239364352,1.1680576669131433,0.242783504624564,22,2019–2026,"Boosting / log-HAR, HAR inputs",NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0792965025663308,1.4235186787195224,0.15458585127515692,22,2019–2026,"Boosting / linear, all inputs",NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),1.0480355529045433,0.8446159697455929,0.398325289709364,22,2019–2026,"Linear, extra inputs / log-HAR",NASDAQ Composite
+HAR + extra inputs + VIX (linear),HAR + extra inputs (linear),0.984806024335072,-1.338871491345923,0.18061251196949735,22,2019–2026,"Linear, extra inputs + VIX / same without VIX",NASDAQ Composite
+Gradient boosting (all inputs + VIX),HAR + extra inputs + VIX (linear),1.0588885511524684,0.9768424160509865,0.32864717347866124,22,2019–2026,"Boosting / linear, all inputs + VIX",NASDAQ Composite

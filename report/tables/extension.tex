@@ -1,0 +1,18 @@
+\begin{tabular}{lcccccc}
+\toprule
+ & NASDAQ 1 day & NASDAQ 1 week & NASDAQ 1 month & S\&P 1 day & S\&P 1 week & S\&P 1 month \\
+\midrule
+\multicolumn{7}{l}{\textit{2008--2018}} \\
+\quad Boosting / log-HAR, HAR inputs & 1.091$^\dagger$ & 1.076$^\dagger$ & 1.094$^\dagger$ & 1.139$^\dagger$ & 1.191$^\dagger$ & 1.202$^\dagger$ \\
+\quad Boosting / linear, all inputs & 1.069$^\dagger$ & 1.057$^\dagger$ & 1.136$^\dagger$ & 1.116$^\dagger$ & 1.264$^\dagger$ & 1.453$^\dagger$ \\
+\quad Linear, extra inputs / log-HAR & \textbf{0.931} & \textbf{0.948} & 0.987 & \textbf{0.927} & \textbf{0.925} & 0.978 \\
+\quad Linear, extra inputs + VIX / same without VIX & 0.985 & 0.987 & 1.003 & \textbf{0.936} & \textbf{0.926} & 0.970 \\
+\quad Boosting / linear, all inputs + VIX & 1.071$^\dagger$ & 1.073$^\dagger$ & 1.138$^\dagger$ & 1.126$^\dagger$ & 1.256$^\dagger$ & 1.394$^\dagger$ \\
+\multicolumn{7}{l}{\textit{2019--2026}} \\
+\quad Boosting / log-HAR, HAR inputs & 1.035$^\dagger$ & 1.029 & 1.034 & 1.022 & 1.009 & 1.039 \\
+\quad Boosting / linear, all inputs & 1.016 & 1.054$^\dagger$ & 1.079 & 1.017 & 1.081 & 1.191 \\
+\quad Linear, extra inputs / log-HAR & \textbf{0.932} & \textbf{0.942} & 1.048 & \textbf{0.925} & \textbf{0.903} & 1.009 \\
+\quad Linear, extra inputs + VIX / same without VIX & \textbf{0.970} & \textbf{0.961} & 0.985 & \textbf{0.937} & \textbf{0.896} & 0.909 \\
+\quad Boosting / linear, all inputs + VIX & 1.019 & 1.055$^\dagger$ & 1.059 & 1.030 & 1.047 & 1.187 \\
+\bottomrule
+\end{tabular}

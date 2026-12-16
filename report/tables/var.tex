@@ -1,26 +1,34 @@
-\begin{tabular}{llcccc}
+\begin{tabular}{lccccccc}
 \toprule
-Asset & Model / method & Breaches & Rate & Kupiec $p$ & Indep.\ $p$ \\
+ & & & Kupiec & Consec. & Indep. & DQ & ES \\
+Model & Breaches & Rate & $p$ & pairs & $p$ & $p$ & $p$ \\
 \midrule
-S\&P 500 & EWMA (RiskMetrics) (normal) & 45/2518 & 1.79\% & 0.000 & 0.009 \\
-S\&P 500 & EWMA (RiskMetrics) (filtered historical) & 27/2518 & 1.07\% & 0.719 & 0.002 \\
-S\&P 500 & GJR-GARCH (asymmetric) (normal) & 61/2518 & 2.42\% & 0.000 & 0.257 \\
-S\&P 500 & GJR-GARCH (asymmetric) (filtered historical) & 28/2518 & 1.11\% & 0.579 & 0.039 \\
-S\&P 500 & HAR (Corsi 2009) (normal) & 32/2518 & 1.27\% & 0.190 & 0.007 \\
-S\&P 500 & HAR (Corsi 2009) (filtered historical) & 25/2518 & 0.99\% & 0.971 & 0.001 \\
-S\&P 500 & HAR + extra inputs (linear) (normal) & 53/2518 & 2.10\% & 0.000 & 0.129 \\
-S\&P 500 & HAR + extra inputs (linear) (filtered historical) & 24/2518 & 0.95\% & 0.812 & 0.020 \\
-S\&P 500 & Gradient boosting (all inputs) (normal) & 29/2518 & 1.15\% & 0.455 & 0.045 \\
-S\&P 500 & Gradient boosting (all inputs) (filtered historical) & 19/2518 & 0.75\% & 0.196 & 0.007 \\
-NASDAQ Composite & EWMA (RiskMetrics) (normal) & 52/2518 & 2.07\% & 0.000 & 0.025 \\
-NASDAQ Composite & EWMA (RiskMetrics) (filtered historical) & 34/2518 & 1.35\% & 0.094 & 0.086 \\
-NASDAQ Composite & GJR-GARCH (asymmetric) (normal) & 56/2518 & 2.22\% & 0.000 & 0.524 \\
-NASDAQ Composite & GJR-GARCH (asymmetric) (filtered historical) & 30/2518 & 1.19\% & 0.349 & 0.371 \\
-NASDAQ Composite & HAR (Corsi 2009) (normal) & 33/2518 & 1.31\% & 0.135 & 0.076 \\
-NASDAQ Composite & HAR (Corsi 2009) (filtered historical) & 28/2518 & 1.11\% & 0.579 & 0.320 \\
-NASDAQ Composite & HAR + extra inputs (linear) (normal) & 49/2518 & 1.95\% & 0.000 & 0.339 \\
-NASDAQ Composite & HAR + extra inputs (linear) (filtered historical) & 28/2518 & 1.11\% & 0.579 & 0.320 \\
-NASDAQ Composite & Gradient boosting (all inputs) (normal) & 42/2518 & 1.67\% & 0.002 & 0.195 \\
-NASDAQ Composite & Gradient boosting (all inputs) (filtered historical) & 26/2518 & 1.03\% & 0.870 & 0.272 \\
+\multicolumn{8}{l}{\textit{S\&P 500, normal quantile}} \\
+\quad EWMA (RiskMetrics) & 53/2768 & 1.91\% & 0.000 & 4 & 0.021 & 0.000 & 0.000 \\
+\quad GJR-GARCH (asymmetric) & 73/2768 & 2.64\% & 0.000 & 3 & 0.461 & 0.000 & 0.000 \\
+\quad HAR (Corsi 2009) & 49/2768 & 1.77\% & 0.000 & 3 & 0.066 & 0.006 & 0.000 \\
+\quad HAR + extra inputs (linear) & 64/2768 & 2.31\% & 0.000 & 3 & 0.259 & 0.000 & 0.000 \\
+\quad Gradient boosting (all inputs) & 47/2768 & 1.70\% & 0.001 & 3 & 0.053 & 0.004 & 0.000 \\
+\midrule
+\multicolumn{8}{l}{\textit{S\&P 500, filtered historical quantile}} \\
+\quad EWMA (RiskMetrics) & 35/2768 & 1.26\% & 0.179 & 3 & 0.009 & 0.004 & 0.041 \\
+\quad GJR-GARCH (asymmetric) & 33/2768 & 1.19\% & 0.324 & 2 & 0.063 & 0.060 & 0.293 \\
+\quad HAR (Corsi 2009) & 21/2768 & 0.76\% & 0.183 & 2 & 0.009 & 0.023 & 0.130 \\
+\quad HAR + extra inputs (linear) & 30/2768 & 1.08\% & 0.662 & 2 & 0.043 & 0.028 & 0.037 \\
+\quad Gradient boosting (all inputs) & 26/2768 & 0.94\% & 0.746 & 2 & 0.023 & 0.047 & 0.242 \\
+\midrule
+\multicolumn{8}{l}{\textit{NASDAQ Composite, normal quantile}} \\
+\quad EWMA (RiskMetrics) & 58/2768 & 2.10\% & 0.000 & 4 & 0.039 & 0.000 & 0.000 \\
+\quad GJR-GARCH (asymmetric) & 68/2768 & 2.46\% & 0.000 & 2 & 0.800 & 0.000 & 0.000 \\
+\quad HAR (Corsi 2009) & 52/2768 & 1.88\% & 0.000 & 2 & 0.354 & 0.001 & 0.000 \\
+\quad HAR + extra inputs (linear) & 59/2768 & 2.13\% & 0.000 & 2 & 0.532 & 0.000 & 0.000 \\
+\quad Gradient boosting (all inputs) & 52/2768 & 1.88\% & 0.000 & 2 & 0.354 & 0.005 & 0.000 \\
+\midrule
+\multicolumn{8}{l}{\textit{NASDAQ Composite, filtered historical quantile}} \\
+\quad EWMA (RiskMetrics) & 47/2768 & 1.70\% & 0.001 & 3 & 0.053 & 0.001 & 0.128 \\
+\quad GJR-GARCH (asymmetric) & 36/2768 & 1.30\% & 0.129 & 2 & 0.090 & 0.030 & 0.680 \\
+\quad HAR (Corsi 2009) & 31/2768 & 1.12\% & 0.534 & 1 & 0.360 & 0.014 & 0.347 \\
+\quad HAR + extra inputs (linear) & 37/2768 & 1.34\% & 0.090 & 1 & 0.521 & 0.089 & 0.280 \\
+\quad Gradient boosting (all inputs) & 32/2768 & 1.16\% & 0.421 & 1 & 0.385 & 0.250 & 0.156 \\
 \bottomrule
 \end{tabular}

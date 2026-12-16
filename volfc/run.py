@@ -16,6 +16,7 @@ from . import report as R
 from .models import all_models
 
 RESULTS = Path("results")
+WARMUP_YEARS = 4
 
 
 def slug(name: str) -> str:
@@ -23,22 +24,32 @@ def slug(name: str) -> str:
 
 
 def cache_path(source: str, name: str, prices: pd.DataFrame, horizon: int, test_start: str,
-               refit_every: int) -> Path:
-    """One file per data source, price range and setting, so a run never reuses another run's forecasts."""
+               refit_every: int, tag: str = "") -> Path:
+    """One file per data source, price range, setting and (optional) `tag` for the set of models,
+    so a run never reuses another run's forecasts."""
     span = f"{prices.index[0]:%Y%m%d}-{prices.index[-1]:%Y%m%d}"
     start = f"{pd.Timestamp(test_start):%Y%m%d}"
-    return RESULTS / "forecasts" / f"{source}_{slug(name)}_{span}_h{horizon}_test{start}_refit{refit_every}.csv"
+    return RESULTS / "forecasts" / f"{source}_{slug(name)}_{span}_h{horizon}_test{start}_refit{refit_every}{tag}.csv"
 
 
 def forecasts_for(source: str, name: str, prices: pd.DataFrame, horizon: int, test_start: str, refit_every: int,
-                  force: bool) -> pd.DataFrame:
-    path = cache_path(source, name, prices, horizon, test_start, refit_every)
+                  force: bool, tag: str = "", models=None, **kwargs) -> pd.DataFrame:
+    """Saved forecasts if they exist, otherwise computed. `kwargs` go to evaluate.forecast; give a distinct `tag`."""
+    path = cache_path(source, name, prices, horizon, test_start, refit_every, tag)
     if path.exists() and not force:
         return pd.read_csv(path, index_col=0, parse_dates=True)
-    preds = E.forecast(prices, horizon, test_start, refit_every, all_models())
+    preds = E.forecast(prices, horizon, test_start, refit_every, models or all_models(), **kwargs)
     path.parent.mkdir(parents=True, exist_ok=True)
     preds.to_csv(path)
     return preds
+
+
+def var_forecasts(source, name, prices, test_start, refit_every, force, preds) -> pd.DataFrame:
+    """One-day forecasts preceded by WARMUP_YEARS of earlier out-of-sample forecasts, which initialise the VaR scale
+    and quantile so that the backtest covers the whole test period."""
+    early = (pd.Timestamp(test_start) - pd.DateOffset(years=WARMUP_YEARS)).strftime("%Y-%m-%d")
+    warmup = forecasts_for(source, name, prices, 1, early, refit_every, force, tag="_warmup", test_end=test_start)
+    return pd.concat([warmup, preds])
 
 
 def main() -> None:
@@ -61,10 +72,13 @@ def main() -> None:
             print(f"forecasting {name}, h={h} ...", flush=True)
             all_preds[(name, h)] = forecasts_for(args.source, name, px, h, args.test_start, args.refit_every,
                                                  args.force)
+    with_warmup = {a: var_forecasts(args.source, a, prices[a], args.test_start, args.refit_every, args.force, p)
+                   for (a, h), p in all_preds.items() if h == 1}
     if args.forecast_only:
         return
-    scores = pd.concat([E.score(p, h).assign(asset=a, horizon=h) for (a, h), p in all_preds.items()])
-    var = pd.concat([E.var_backtest(p).assign(asset=a) for (a, h), p in all_preds.items() if h == 1])
+    scores = pd.concat([E.score(p, h).merge(E.confidence_set(p, h), left_on="model", right_index=True)
+                        .assign(asset=a, horizon=h) for (a, h), p in all_preds.items()])
+    var = pd.concat([E.var_backtest(p, args.test_start).assign(asset=a) for a, p in with_warmup.items()])
     pairs = pd.concat([E.compare_pairs(p, h).assign(asset=a, horizon=h) for (a, h), p in all_preds.items()])
     RESULTS.mkdir(exist_ok=True)
     scores.to_csv(RESULTS / "scores.csv", index=False)
@@ -72,7 +86,7 @@ def main() -> None:
     pairs.to_csv(RESULTS / "pairwise_tests.csv", index=False)
     md = R.summary_markdown(scores, var, pairs, all_preds, args.source)
     (RESULTS / "summary.md").write_text(md)
-    R.write_latex_tables(scores, var, pairs, Path("report/tables"))
+    R.write_latex_tables(scores, var, Path("report/tables"))
     R.write_figures(scores, all_preds, Path("report/figures"))
     print(md)
 

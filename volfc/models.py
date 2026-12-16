@@ -9,12 +9,13 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, RidgeCV
+from sklearn.model_selection import KFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .features import ALL_FEATURES, HAR_FEATURES
+from .features import ALL_FEATURES, HAR_FEATURES, NO_GAP_FEATURES, RANGE_FEATURES, RETURN_FEATURES, VIX_FEATURES
 
-LOG_FEATURES = {"rv_d", "rv_w", "rv_m", "rv_q"}
+LOG_FEATURES = {"rv_d", "rv_w", "rv_m", "rv_q", "vix_var"}
 
 
 def _log_x(X: pd.DataFrame) -> pd.DataFrame:
@@ -170,9 +171,81 @@ class BoostingAll(_LogModel):
                                              min_samples_leaf=40, random_state=0)
 
 
+# --- variants for the robustness checks ----------------------------------------------------------
+class _Regularised:
+    """A much smaller boosted model: 4 leaves per tree, 100 trees, strong shrinkage. One setting, not tuned."""
+    def make(self):
+        return HistGradientBoostingRegressor(max_iter=100, learning_rate=0.04, max_leaf_nodes=4,
+                                             min_samples_leaf=100, l2_regularization=10, random_state=0)
+
+
+class _CrossValidatedSmearing:
+    """Log-bias correction from 5-fold cross-validated residuals (contiguous folds) instead of in-sample ones,
+    which are too small for a flexible model."""
+    def fit(self, train, returns, horizon):
+        X, y = _log_x(train[self.features]), np.log(train.target)
+        self.m = self.make().fit(X, y)
+        self.smear = float(np.mean(np.exp(y - cross_val_predict(self.make(), X, y, cv=KFold(5)))))
+        return self
+
+
+class BoostingHARRegularised(_Regularised, BoostingHAR):
+    name = "Regularised boosting (HAR inputs)"
+
+
+class BoostingAllRegularised(_Regularised, BoostingAll):
+    name = "Regularised boosting (all inputs)"
+
+
+class BoostingHARSmear(_CrossValidatedSmearing, BoostingHAR):
+    name = "Boosting, cross-validated bias correction (HAR inputs)"
+
+
+class BoostingAllSmear(_CrossValidatedSmearing, BoostingAll):
+    name = "Boosting, cross-validated bias correction (all inputs)"
+
+
+class HARQuarter(HARExtra):
+    name, features = "log-HAR + quarterly variance", HAR_FEATURES + ["rv_q"]
+
+
+class HARReturns(HARExtra):
+    name, features = "log-HAR + returns and negative parts", HAR_FEATURES + RETURN_FEATURES
+
+
+class HARRange(HARExtra):
+    name, features = "log-HAR + range, absolute return, gap", HAR_FEATURES + RANGE_FEATURES
+
+
+class HARNoGap(HARExtra):
+    name, features = "HAR + extra inputs without gap (linear)", NO_GAP_FEATURES
+
+
+class BoostingNoGap(BoostingAll):
+    name, features = "Gradient boosting (all inputs without gap)", NO_GAP_FEATURES
+
+
+class HARVix(HARExtra):
+    name, features = "HAR + extra inputs + VIX (linear)", VIX_FEATURES
+
+
+class BoostingVix(BoostingAll):
+    name, features = "Gradient boosting (all inputs + VIX)", VIX_FEATURES
+
+
 BENCHMARK = "HAR (Corsi 2009)"
 
 
 def all_models() -> list[Forecaster]:
     return [HistoricalMean(), EWMA(), GARCH(), GJR(), HAR(), LogHAR(),
             RandomForestHAR(), BoostingHAR(), HARExtra(), BoostingAll()]
+
+
+def robustness_models() -> list[Forecaster]:
+    return [HARQuarter(), HARReturns(), HARRange(), HARNoGap(), BoostingHARRegularised(), BoostingAllRegularised(),
+            BoostingHARSmear(), BoostingAllSmear(), BoostingNoGap()]
+
+
+def core_models() -> list[Forecaster]:
+    """The four models behind the two questions of the study."""
+    return [LogHAR(), BoostingHAR(), HARExtra(), BoostingAll()]

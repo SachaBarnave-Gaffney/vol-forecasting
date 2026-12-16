@@ -6,15 +6,15 @@
 \quad Historical mean (1 year) & 1.638$^\dagger$ & 1.744$^\dagger$ & 1.478$^\dagger$ & 1.879$^\dagger$ & 2.211$^\dagger$ & 1.721$^\dagger$ \\
 \quad EWMA (RiskMetrics) & 1.047 & 0.992 & 1.024 & 1.107$^\dagger$ & 1.133 & 1.150 \\
 \multicolumn{7}{l}{\textit{Classic econometrics}} \\
-\quad GARCH(1,1) & 0.992 & 0.955 & 0.971 & 1.017 & 1.003 & 0.975 \\
-\quad GJR-GARCH (asymmetric) & \textbf{0.923} & \textbf{0.886} & 0.968 & \textbf{0.942} & 0.910 & 0.966 \\
-\quad HAR (Corsi 2009) & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
-\quad HAR (log) & \textbf{0.903} & \textbf{0.824} & \textbf{0.839} & \textbf{0.956} & \textbf{0.922} & 0.917 \\
+\quad GARCH(1,1) & 0.992 & 0.955 & 0.971$^\star$ & 1.017 & 1.003 & 0.975$^\star$ \\
+\quad GJR-GARCH (asymmetric) & \textbf{0.923} & \textbf{0.886} & 0.968$^\star$ & \textbf{0.942} & 0.910$^\star$ & 0.966$^\star$ \\
+\quad HAR (Corsi 2009) & 1.000 & 1.000 & 1.000$^\star$ & 1.000 & 1.000 & 1.000$^\star$ \\
+\quad HAR (log) & \textbf{0.903} & \textbf{0.824} & \textbf{0.839}$^\star$ & \textbf{0.956} & \textbf{0.922} & 0.917$^\star$ \\
 \multicolumn{7}{l}{\textit{Same inputs as HAR}} \\
-\quad Random forest (HAR inputs) & \textbf{0.944} & \textbf{0.884} & 0.903 & 1.048 & 1.069 & 1.096 \\
-\quad Gradient boosting (HAR inputs) & 0.986 & \textbf{0.887} & 0.917 & 1.090$^\dagger$ & 1.098 & 1.106 \\
+\quad Random forest (HAR inputs) & \textbf{0.944} & \textbf{0.884} & 0.903$^\star$ & 1.048 & 1.069 & 1.096 \\
+\quad Gradient boosting (HAR inputs) & 0.986 & \textbf{0.887} & 0.917$^\star$ & 1.090$^\dagger$ & 1.098 & 1.106 \\
 \multicolumn{7}{l}{\textit{Extra inputs}} \\
-\quad HAR + extra inputs (linear) & \textbf{0.841} & \textbf{0.781} & \textbf{0.827} & \textbf{0.887} & \textbf{0.854} & 0.896 \\
-\quad Gradient boosting (all inputs) & \textbf{0.899} & \textbf{0.826} & 0.937 & 0.990 & 1.080 & 1.307 \\
+\quad HAR + extra inputs (linear) & \textbf{0.841}$^\star$ & \textbf{0.781}$^\star$ & \textbf{0.827}$^\star$ & \textbf{0.887}$^\star$ & \textbf{0.854}$^\star$ & 0.896$^\star$ \\
+\quad Gradient boosting (all inputs) & \textbf{0.899} & \textbf{0.826} & 0.937$^\star$ & 0.990 & 1.080 & 1.307 \\
 \bottomrule
 \end{tabular}

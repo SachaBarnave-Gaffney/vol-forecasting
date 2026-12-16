@@ -1,0 +1,115 @@
+model,against,qlike_ratio,dm,p,horizon,block,label,asset
+log-HAR + returns and negative parts,HAR (log),0.9241435432873905,-4.783747137864697,1.7205711056631275e-06,1,Added to log-HAR,Returns and their negative parts,S&P 500
+"log-HAR + range, absolute return, gap",HAR (log),0.9768497395176472,-2.2991795436238363,0.021494746120302614,1,Added to log-HAR,"Range, absolute return, overnight gap",S&P 500
+log-HAR + quarterly variance,HAR (log),1.0031892916915595,0.769816247215676,0.4414089006203429,1,Added to log-HAR,Quarterly variance,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9269599002030837,-4.5651556015560155,4.991239841801093e-06,1,Added to log-HAR,All extra inputs,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.1394075806864692,3.2921797457015356,0.0009941405110475104,1,"Boosting against log-HAR, HAR inputs",Main results,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.0736725216727343,3.336249089729887,0.0008491704244063572,1,"Boosting against log-HAR, HAR inputs",2009–2018 only,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.0893325406600398,3.446448221380905,0.0005680074020250625,1,"Boosting against log-HAR, HAR inputs",Parkinson variance,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.1163275454167527,3.440648460063818,0.0005803219745764235,1,"Boosting against the linear model, all inputs",Main results,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0656694570914511,2.4290881660014683,0.015136850901655846,1,"Boosting against the linear model, all inputs",2009–2018 only,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0800456016945381,2.123255463555622,0.03373245053478968,1,"Boosting against the linear model, all inputs",Parkinson variance,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9269599002030837,-4.5651556015560155,4.991239841801093e-06,1,Linear model with extra inputs against log-HAR,Main results,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9337284827801952,-4.255731283737387,2.0836684272955608e-05,1,Linear model with extra inputs against log-HAR,2009–2018 only,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9431310167275652,-3.7120241521892825,0.0002056083619759971,1,Linear model with extra inputs against log-HAR,Parkinson variance,S&P 500
+Regularised boosting (HAR inputs),HAR (log),1.1195281949155478,2.253948696069536,0.024199395694687816,1,"Boosting against log-HAR, HAR inputs",Regularised boosting,S&P 500
+"Boosting, cross-validated bias correction (HAR inputs)",HAR (log),1.1264636133222132,3.6515105588205006,0.0002607023783040496,1,"Boosting against log-HAR, HAR inputs",Cross-validated bias correction,S&P 500
+Regularised boosting (all inputs),HAR + extra inputs (linear),1.1320330071425428,2.5275555373537393,0.011485965618538875,1,"Boosting against the linear model, all inputs",Regularised boosting,S&P 500
+"Boosting, cross-validated bias correction (all inputs)",HAR + extra inputs (linear),1.0914554631041797,3.380369323183931,0.0007238848817002824,1,"Boosting against the linear model, all inputs",Cross-validated bias correction,S&P 500
+Gradient boosting (all inputs without gap),HAR + extra inputs without gap (linear),1.141182225099221,3.6107968162090116,0.00030525773798129816,1,"Boosting against the linear model, all inputs",Without the overnight gap,S&P 500
+HAR + extra inputs without gap (linear),HAR (log),0.923283170740249,-5.050397577286103,4.4089146082972163e-07,1,Linear model with extra inputs against log-HAR,Without the overnight gap,S&P 500
+log-HAR + returns and negative parts,HAR (log),0.9202543871104812,-4.208162798302706,2.5745536095541564e-05,5,Added to log-HAR,Returns and their negative parts,S&P 500
+"log-HAR + range, absolute return, gap",HAR (log),0.9634363056653995,-2.8106252524971005,0.004944533926251414,5,Added to log-HAR,"Range, absolute return, overnight gap",S&P 500
+log-HAR + quarterly variance,HAR (log),1.0094023622855295,0.934623576282357,0.34998232452496536,5,Added to log-HAR,Quarterly variance,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9257244045627607,-4.293573004362515,1.7582046538024728e-05,5,Added to log-HAR,All extra inputs,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.190488933047428,2.8288262521109746,0.0046719055185592264,5,"Boosting against log-HAR, HAR inputs",Main results,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.0967157606767934,3.102480406428261,0.0019190625119678438,5,"Boosting against log-HAR, HAR inputs",2009–2018 only,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.1566699613224534,3.101122179899852,0.0019278872488155193,5,"Boosting against log-HAR, HAR inputs",Parkinson variance,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.2644178356187223,3.4731690373603783,0.0005143512962634564,5,"Boosting against the linear model, all inputs",Main results,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.1902132899935678,3.048449346809077,0.0023002568809433665,5,"Boosting against the linear model, all inputs",2009–2018 only,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.17031917686242,3.0754404954051235,0.0021019186569482913,5,"Boosting against the linear model, all inputs",Parkinson variance,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9257244045627607,-4.293573004362515,1.7582046538024728e-05,5,Linear model with extra inputs against log-HAR,Main results,S&P 500
+HAR + extra inputs (linear),HAR (log),0.937060203931784,-4.520401216955951,6.1722541165124034e-06,5,Linear model with extra inputs against log-HAR,2009–2018 only,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9445233857541474,-3.248811718501991,0.0011588815675584382,5,Linear model with extra inputs against log-HAR,Parkinson variance,S&P 500
+Regularised boosting (HAR inputs),HAR (log),1.2171453556194205,2.452068111897701,0.01420377731380711,5,"Boosting against log-HAR, HAR inputs",Regularised boosting,S&P 500
+"Boosting, cross-validated bias correction (HAR inputs)",HAR (log),1.1842221082366509,3.045003661283825,0.002326774773726,5,"Boosting against log-HAR, HAR inputs",Cross-validated bias correction,S&P 500
+Regularised boosting (all inputs),HAR + extra inputs (linear),1.2993906141335416,2.8711442527885054,0.0040898884075416045,5,"Boosting against the linear model, all inputs",Regularised boosting,S&P 500
+"Boosting, cross-validated bias correction (all inputs)",HAR + extra inputs (linear),1.258863026753279,4.1073715872649785,4.0018713509503334e-05,5,"Boosting against the linear model, all inputs",Cross-validated bias correction,S&P 500
+Gradient boosting (all inputs without gap),HAR + extra inputs without gap (linear),1.255855850496768,3.410474455067738,0.0006484995866224764,5,"Boosting against the linear model, all inputs",Without the overnight gap,S&P 500
+HAR + extra inputs without gap (linear),HAR (log),0.9255238964350884,-4.2961146629267315,1.738177002648293e-05,5,Linear model with extra inputs against log-HAR,Without the overnight gap,S&P 500
+log-HAR + returns and negative parts,HAR (log),0.9759286552765672,-2.0112720601957537,0.04429672797960195,22,Added to log-HAR,Returns and their negative parts,S&P 500
+"log-HAR + range, absolute return, gap",HAR (log),0.9803473658375178,-2.301098266757814,0.02138607728781837,22,Added to log-HAR,"Range, absolute return, overnight gap",S&P 500
+log-HAR + quarterly variance,HAR (log),1.003803135144354,0.2394702063476284,0.8107409963420118,22,Added to log-HAR,Quarterly variance,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9761112583980615,-1.4172100187427061,0.15642153347231086,22,Added to log-HAR,All extra inputs,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.2058867968909717,2.8268790414638403,0.004700407900108062,22,"Boosting against log-HAR, HAR inputs",Main results,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.1556577502390353,3.585704804245067,0.0003361690568009998,22,"Boosting against log-HAR, HAR inputs",2009–2018 only,S&P 500
+Gradient boosting (HAR inputs),HAR (log),1.2091109979859525,2.713986338002217,0.0066478907784064825,22,"Boosting against log-HAR, HAR inputs",Parkinson variance,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.4596794564933175,3.070209315246448,0.00213908798874883,22,"Boosting against the linear model, all inputs",Main results,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.4425460460322705,2.775978856341991,0.0055035787431559425,22,"Boosting against the linear model, all inputs",2009–2018 only,S&P 500
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.4043682620386075,2.5843669295449367,0.00975579428992266,22,"Boosting against the linear model, all inputs",Parkinson variance,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9761112583980615,-1.4172100187427061,0.15642153347231086,22,Linear model with extra inputs against log-HAR,Main results,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9836123437510191,-0.8695659454169832,0.3845376549883398,22,Linear model with extra inputs against log-HAR,2009–2018 only,S&P 500
+HAR + extra inputs (linear),HAR (log),0.9955359463307359,-0.15349301259793222,0.878009500154781,22,Linear model with extra inputs against log-HAR,Parkinson variance,S&P 500
+Regularised boosting (HAR inputs),HAR (log),1.2143141287955068,2.152685811584041,0.03134337932754109,22,"Boosting against log-HAR, HAR inputs",Regularised boosting,S&P 500
+"Boosting, cross-validated bias correction (HAR inputs)",HAR (log),1.1948868711902965,3.1123835698542575,0.0018558320131108889,22,"Boosting against log-HAR, HAR inputs",Cross-validated bias correction,S&P 500
+Regularised boosting (all inputs),HAR + extra inputs (linear),1.3664646599172259,2.9105718849979745,0.0036076796706568516,22,"Boosting against the linear model, all inputs",Regularised boosting,S&P 500
+"Boosting, cross-validated bias correction (all inputs)",HAR + extra inputs (linear),1.4189943444244113,3.995070952647555,6.467488107609016e-05,22,"Boosting against the linear model, all inputs",Cross-validated bias correction,S&P 500
+Gradient boosting (all inputs without gap),HAR + extra inputs without gap (linear),1.393911957295341,2.8874375843472717,0.0038839365613491813,22,"Boosting against the linear model, all inputs",Without the overnight gap,S&P 500
+HAR + extra inputs without gap (linear),HAR (log),0.9749964199901464,-1.4756498389942798,0.14003791830500487,22,Linear model with extra inputs against log-HAR,Without the overnight gap,S&P 500
+log-HAR + returns and negative parts,HAR (log),0.9252294239024785,-4.926937347393523,8.352852343691533e-07,1,Added to log-HAR,Returns and their negative parts,NASDAQ Composite
+"log-HAR + range, absolute return, gap",HAR (log),0.9713382143912371,-3.8465222882509327,0.00011980623693993574,1,Added to log-HAR,"Range, absolute return, overnight gap",NASDAQ Composite
+log-HAR + quarterly variance,HAR (log),1.0061062294428462,1.0909709103376133,0.27528568286810307,1,Added to log-HAR,Quarterly variance,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.931103542166245,-4.985163803538211,6.190934083467408e-07,1,Added to log-HAR,All extra inputs,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0912971169616534,4.178372669384947,2.9360229297798153e-05,1,"Boosting against log-HAR, HAR inputs",Main results,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0879277350609935,3.8679324226827885,0.00010976207140893756,1,"Boosting against log-HAR, HAR inputs",2009–2018 only,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0504068618987061,3.368540613473652,0.0007556726291896808,1,"Boosting against log-HAR, HAR inputs",Parkinson variance,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0691856243944131,2.9397141795615624,0.0032851513473477643,1,"Boosting against the linear model, all inputs",Main results,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0579487916756376,2.355917302573285,0.018477030589181417,1,"Boosting against the linear model, all inputs",2009–2018 only,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0440535278348357,2.558537143179835,0.010511359040019971,1,"Boosting against the linear model, all inputs",Parkinson variance,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.931103542166245,-4.985163803538211,6.190934083467408e-07,1,Linear model with extra inputs against log-HAR,Main results,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9391179293757455,-4.379797135555665,1.1878984381297904e-05,1,Linear model with extra inputs against log-HAR,2009–2018 only,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9456418124516174,-5.983934404942255,2.178110600562703e-09,1,Linear model with extra inputs against log-HAR,Parkinson variance,NASDAQ Composite
+Regularised boosting (HAR inputs),HAR (log),1.0328379798275271,2.3777696595700806,0.017417702357822425,1,"Boosting against log-HAR, HAR inputs",Regularised boosting,NASDAQ Composite
+"Boosting, cross-validated bias correction (HAR inputs)",HAR (log),1.0844786205830617,4.959980522816217,7.050024797865446e-07,1,"Boosting against log-HAR, HAR inputs",Cross-validated bias correction,NASDAQ Composite
+Regularised boosting (all inputs),HAR + extra inputs (linear),1.0246089173768786,1.6642483246636088,0.0960628144986311,1,"Boosting against the linear model, all inputs",Regularised boosting,NASDAQ Composite
+"Boosting, cross-validated bias correction (all inputs)",HAR + extra inputs (linear),1.058694145680328,2.996260567963198,0.002733127790692392,1,"Boosting against the linear model, all inputs",Cross-validated bias correction,NASDAQ Composite
+Gradient boosting (all inputs without gap),HAR + extra inputs without gap (linear),1.084573031320253,2.7777721089765706,0.005473299053249737,1,"Boosting against the linear model, all inputs",Without the overnight gap,NASDAQ Composite
+HAR + extra inputs without gap (linear),HAR (log),0.9271132897537978,-5.377014240355807,7.57311859095498e-08,1,Linear model with extra inputs against log-HAR,Without the overnight gap,NASDAQ Composite
+log-HAR + returns and negative parts,HAR (log),0.933279316939702,-4.980492180378288,6.342276533590633e-07,5,Added to log-HAR,Returns and their negative parts,NASDAQ Composite
+"log-HAR + range, absolute return, gap",HAR (log),0.9687296620209208,-3.7780102872006167,0.00015808635037325587,5,Added to log-HAR,"Range, absolute return, overnight gap",NASDAQ Composite
+log-HAR + quarterly variance,HAR (log),1.0169344588333655,1.3130374457111167,0.18917033058493726,5,Added to log-HAR,Quarterly variance,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9487762892171479,-4.542436918080773,5.560763929035319e-06,5,Added to log-HAR,All extra inputs,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0764768549639732,3.0304347313214954,0.002442019613692714,5,"Boosting against log-HAR, HAR inputs",Main results,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0697660586526858,2.6612422075150453,0.007785293168487708,5,"Boosting against log-HAR, HAR inputs",2009–2018 only,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0547210635542812,2.115628764930966,0.03437639341054466,5,"Boosting against log-HAR, HAR inputs",Parkinson variance,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0566220047189292,2.594634321454297,0.009469160536030039,5,"Boosting against the linear model, all inputs",Main results,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0540630157067523,2.538419939810793,0.011135427752138811,5,"Boosting against the linear model, all inputs",2009–2018 only,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.0579660408614155,2.5235067133836178,0.011619084201012911,5,"Boosting against the linear model, all inputs",Parkinson variance,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9487762892171479,-4.542436918080773,5.560763929035319e-06,5,Linear model with extra inputs against log-HAR,Main results,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9527100699887678,-4.16087064329694,3.170366317788495e-05,5,Linear model with extra inputs against log-HAR,2009–2018 only,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9609446639276006,-3.18031051257837,0.0014711731839225023,5,Linear model with extra inputs against log-HAR,Parkinson variance,NASDAQ Composite
+Regularised boosting (HAR inputs),HAR (log),1.0554319091772724,2.1660392094801546,0.030308190852718908,5,"Boosting against log-HAR, HAR inputs",Regularised boosting,NASDAQ Composite
+"Boosting, cross-validated bias correction (HAR inputs)",HAR (log),1.0736596575481192,3.644409264710366,0.0002680066625880365,5,"Boosting against log-HAR, HAR inputs",Cross-validated bias correction,NASDAQ Composite
+Regularised boosting (all inputs),HAR + extra inputs (linear),1.0740544097199483,3.1309078360010334,0.0017426684130475445,5,"Boosting against the linear model, all inputs",Regularised boosting,NASDAQ Composite
+"Boosting, cross-validated bias correction (all inputs)",HAR + extra inputs (linear),1.0528667996579961,2.161195554153826,0.030680236705127855,5,"Boosting against the linear model, all inputs",Cross-validated bias correction,NASDAQ Composite
+Gradient boosting (all inputs without gap),HAR + extra inputs without gap (linear),1.0606032797441027,2.848525000651201,0.004392240229781543,5,"Boosting against the linear model, all inputs",Without the overnight gap,NASDAQ Composite
+HAR + extra inputs without gap (linear),HAR (log),0.9465411945526584,-4.756285398475341,1.9718764645719983e-06,5,Linear model with extra inputs against log-HAR,Without the overnight gap,NASDAQ Composite
+log-HAR + returns and negative parts,HAR (log),0.9751678423593365,-3.4717310021789087,0.0005171142161040501,22,Added to log-HAR,Returns and their negative parts,NASDAQ Composite
+"log-HAR + range, absolute return, gap",HAR (log),0.9841657233851303,-2.886334964317226,0.003897570979069442,22,Added to log-HAR,"Range, absolute return, overnight gap",NASDAQ Composite
+log-HAR + quarterly variance,HAR (log),1.0136318451125323,0.6671308549727205,0.5046885529304571,22,Added to log-HAR,Quarterly variance,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9865002817530395,-0.7079415946854183,0.4789815279606252,22,Added to log-HAR,All extra inputs,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0932771160694421,1.9931646373759269,0.04624342197928765,22,"Boosting against log-HAR, HAR inputs",Main results,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.070707953996305,1.399471662509028,0.16167159025465438,22,"Boosting against log-HAR, HAR inputs",2009–2018 only,NASDAQ Composite
+Gradient boosting (HAR inputs),HAR (log),1.0614176147641796,1.289076342001217,0.19737154739686003,22,"Boosting against log-HAR, HAR inputs",Parkinson variance,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.1322102421073041,2.2016926810767425,0.027687024072411484,22,"Boosting against the linear model, all inputs",Main results,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.1510273372635837,2.2740302725025416,0.02296416645184869,22,"Boosting against the linear model, all inputs",2009–2018 only,NASDAQ Composite
+Gradient boosting (all inputs),HAR + extra inputs (linear),1.114024280826078,1.7702159335923024,0.0766911760056033,22,"Boosting against the linear model, all inputs",Parkinson variance,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9865002817530395,-0.7079415946854183,0.4789815279606252,22,Linear model with extra inputs against log-HAR,Main results,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9862895929992727,-0.6579726551195217,0.5105557024208238,22,Linear model with extra inputs against log-HAR,2009–2018 only,NASDAQ Composite
+HAR + extra inputs (linear),HAR (log),0.9873394672964764,-0.5469072896871193,0.5844424273234075,22,Linear model with extra inputs against log-HAR,Parkinson variance,NASDAQ Composite
+Regularised boosting (HAR inputs),HAR (log),1.053482780136953,1.3123803476066365,0.18939183436739704,22,"Boosting against log-HAR, HAR inputs",Regularised boosting,NASDAQ Composite
+"Boosting, cross-validated bias correction (HAR inputs)",HAR (log),1.0912465056299598,2.1601081288278343,0.030764299891340073,22,"Boosting against log-HAR, HAR inputs",Cross-validated bias correction,NASDAQ Composite
+Regularised boosting (all inputs),HAR + extra inputs (linear),1.1067218536542947,2.29084589667,0.021972328062172017,22,"Boosting against the linear model, all inputs",Regularised boosting,NASDAQ Composite
+"Boosting, cross-validated bias correction (all inputs)",HAR + extra inputs (linear),1.114106963499825,2.214751575271223,0.02677712067750703,22,"Boosting against the linear model, all inputs",Cross-validated bias correction,NASDAQ Composite
+Gradient boosting (all inputs without gap),HAR + extra inputs without gap (linear),1.1335148909180648,2.1617861142121093,0.030634666289514594,22,"Boosting against the linear model, all inputs",Without the overnight gap,NASDAQ Composite
+HAR + extra inputs without gap (linear),HAR (log),0.9859002129114421,-0.7404120063735956,0.45905003580568005,22,Linear model with extra inputs against log-HAR,Without the overnight gap,NASDAQ Composite

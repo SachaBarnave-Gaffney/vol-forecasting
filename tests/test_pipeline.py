@@ -118,3 +118,61 @@ def test_christoffersen_flags_clusters():
     cluster[500:510] = True
     assert evaluate.christoffersen(spread) > 0.5
     assert evaluate.christoffersen(cluster) < 0.001
+
+
+def test_vix_feature_uses_only_the_same_day_close(prices):
+    vix = pd.Series(np.linspace(10, 40, len(prices)), index=prices.index)
+    X = features.build(prices, 1, vix=vix)
+    t = X.index[1000]
+    assert X.loc[t, "vix_var"] == pytest.approx((vix.loc[t] / 100) ** 2 / 252)
+
+
+def test_forecasts_stop_before_test_end(prices):
+    preds = evaluate.forecast(prices, 1, "2007-01-01", models=[HAR()], test_end="2008-01-01")
+    assert preds.index.max() == pd.Timestamp("2007-12-31")
+    full = evaluate.forecast(prices.loc[:"2008-06-30"], 1, "2007-01-01", models=[HAR()])
+    pd.testing.assert_frame_equal(preds, full.loc[:"2007-12-31"])
+
+
+def _simulated(n=3000, df=None):
+    rng = np.random.default_rng(3)
+    r = 0.01 * (rng.normal(size=n) if df is None else rng.standard_t(df, n) / np.sqrt(df / (df - 2)))
+    idx = pd.bdate_range("2000-01-03", periods=n)
+    return pd.DataFrame({"target": 1e-4, "ret_next": r, "flat": 1e-4}, index=idx)
+
+
+def test_var_and_shortfall_accept_the_true_model_and_reject_fat_tails():
+    ok = evaluate.var_backtest(_simulated(), "2002-01-01").set_index("method").loc["Normal"]
+    assert min(ok.kupiec_p, ok.es_p, ok.dq_p) > 0.05
+    fat = evaluate.var_backtest(_simulated(df=3), "2002-01-01").set_index("method").loc["Normal"]
+    assert fat.es_p < 0.05
+
+
+def test_var_uses_no_future_returns():
+    """Changing returns from day t on must not change the volatility, quantile and shortfall of day t."""
+    r, f, t = _simulated().ret_next.to_numpy(), np.full(3000, 1e-4), 2000
+    shocked = r.copy()
+    shocked[t:] *= 5
+    before, after = evaluate.tail_paths(r, f, 500, 0.01), evaluate.tail_paths(shocked, f, 500, 0.01)
+    for x, y in zip(before, after, strict=True):
+        np.testing.assert_array_equal(x[:t + 1], y[:t + 1])
+        assert not np.array_equal(x[t + 1:], y[t + 1:])
+
+
+def test_dynamic_quantile_flags_clusters():
+    var = np.random.default_rng(0).normal(size=1000)
+    cluster = np.zeros(1000, dtype=bool)
+    cluster[500:510] = True
+    spread = np.zeros(1000, dtype=bool)
+    spread[::100] = True
+    assert evaluate.dynamic_quantile(cluster, var, 0.01) < 0.01
+    assert evaluate.dynamic_quantile(spread, var, 0.01) > 0.05
+
+
+def test_confidence_set_drops_the_bad_model():
+    rng = np.random.default_rng(0)
+    y = rng.gamma(5, 0.2, 1500)
+    p = pd.DataFrame({"target": y, "ret_next": 0.0, "good": 1.0, "good too": 1.0 + rng.normal(0, 0.01, 1500),
+                      "bad": 3.0})
+    m = evaluate.confidence_set(p, 1, reps=500)
+    assert m["bad"] < 0.10 <= m["good"]

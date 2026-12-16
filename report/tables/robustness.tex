@@ -1,0 +1,24 @@
+\begin{tabular}{lcccccc}
+\toprule
+ & NASDAQ 1 day & NASDAQ 1 week & NASDAQ 1 month & S\&P 1 day & S\&P 1 week & S\&P 1 month \\
+\midrule
+\multicolumn{7}{l}{\textit{Boosting against log-HAR, HAR inputs}} \\
+\quad Main results & 1.091$^\dagger$ & 1.076$^\dagger$ & 1.093$^\dagger$ & 1.139$^\dagger$ & 1.190$^\dagger$ & 1.206$^\dagger$ \\
+\quad 2009--2018 only & 1.088$^\dagger$ & 1.070$^\dagger$ & 1.071 & 1.074$^\dagger$ & 1.097$^\dagger$ & 1.156$^\dagger$ \\
+\quad Parkinson variance & 1.050$^\dagger$ & 1.055$^\dagger$ & 1.061 & 1.089$^\dagger$ & 1.157$^\dagger$ & 1.209$^\dagger$ \\
+\quad Regularised boosting & 1.033$^\dagger$ & 1.055$^\dagger$ & 1.053 & 1.120$^\dagger$ & 1.217$^\dagger$ & 1.214$^\dagger$ \\
+\quad Cross-validated bias correction & 1.084$^\dagger$ & 1.074$^\dagger$ & 1.091$^\dagger$ & 1.126$^\dagger$ & 1.184$^\dagger$ & 1.195$^\dagger$ \\
+\multicolumn{7}{l}{\textit{Boosting against the linear model, all inputs}} \\
+\quad Main results & 1.069$^\dagger$ & 1.057$^\dagger$ & 1.132$^\dagger$ & 1.116$^\dagger$ & 1.264$^\dagger$ & 1.460$^\dagger$ \\
+\quad 2009--2018 only & 1.058$^\dagger$ & 1.054$^\dagger$ & 1.151$^\dagger$ & 1.066$^\dagger$ & 1.190$^\dagger$ & 1.443$^\dagger$ \\
+\quad Parkinson variance & 1.044$^\dagger$ & 1.058$^\dagger$ & 1.114 & 1.080$^\dagger$ & 1.170$^\dagger$ & 1.404$^\dagger$ \\
+\quad Regularised boosting & 1.025 & 1.074$^\dagger$ & 1.107$^\dagger$ & 1.132$^\dagger$ & 1.299$^\dagger$ & 1.366$^\dagger$ \\
+\quad Cross-validated bias correction & 1.059$^\dagger$ & 1.053$^\dagger$ & 1.114$^\dagger$ & 1.091$^\dagger$ & 1.259$^\dagger$ & 1.419$^\dagger$ \\
+\quad Without the overnight gap & 1.085$^\dagger$ & 1.061$^\dagger$ & 1.134$^\dagger$ & 1.141$^\dagger$ & 1.256$^\dagger$ & 1.394$^\dagger$ \\
+\multicolumn{7}{l}{\textit{Linear model with extra inputs against log-HAR}} \\
+\quad Main results & \textbf{0.931} & \textbf{0.949} & 0.987 & \textbf{0.927} & \textbf{0.926} & 0.976 \\
+\quad 2009--2018 only & \textbf{0.939} & \textbf{0.953} & 0.986 & \textbf{0.934} & \textbf{0.937} & 0.984 \\
+\quad Parkinson variance & \textbf{0.946} & \textbf{0.961} & 0.987 & \textbf{0.943} & \textbf{0.945} & 0.996 \\
+\quad Without the overnight gap & \textbf{0.927} & \textbf{0.947} & 0.986 & \textbf{0.923} & \textbf{0.926} & 0.975 \\
+\bottomrule
+\end{tabular}

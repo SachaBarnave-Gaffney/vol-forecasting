@@ -4,14 +4,15 @@ Out-of-sample period: Jan 2008 – Dec 2018. Target: average Garman–Klass dail
 
 ## Key findings
 
-- Best model on average (QLIKE): **HAR + extra inputs (linear)**, 15.2% lower loss than HAR.
+- Best model on average (QLIKE): **HAR + extra inputs (linear)**, 5.1% lower loss than log-HAR (15.2% lower loss than HAR in levels).
 - Same inputs and same log target as log-HAR: gradient boosting 13.3% higher loss than log-HAR, random forest 10.7% higher loss than log-HAR → a flexible model alone did not help.
-- Extra information in a linear model (returns, leverage, longer history): 5.1% lower loss than log-HAR.
+- Extra information in a linear model: 5.1% lower loss than log-HAR.
 - Same extra information, flexible model: gradient boosting 18.3% higher loss than the linear model.
 - Significantly better than HAR (Diebold–Mariano, QLIKE, 5%): GJR-GARCH (asymmetric) in 3/6 cases, HAR (log) in 5/6 cases, Random forest (HAR inputs) in 2/6 cases, Gradient boosting (HAR inputs) in 1/6 cases, HAR + extra inputs (linear) in 5/6 cases, Gradient boosting (all inputs) in 2/6 cases.
 - Direct tests (Diebold–Mariano, QLIKE, significant at 5%): Random forest (HAR inputs) vs HAR (log): better in 0/6, worse in 5/6; Gradient boosting (HAR inputs) vs HAR (log): better in 0/6, worse in 6/6; HAR + extra inputs (linear) vs HAR (log): better in 4/6, worse in 0/6; Gradient boosting (all inputs) vs HAR + extra inputs (linear): better in 0/6, worse in 6/6.
+- In the 90% Model Confidence Set (QLIKE): GARCH(1,1) in 2/6 cases, GJR-GARCH (asymmetric) in 3/6 cases, HAR (Corsi 2009) in 2/6 cases, HAR (log) in 2/6 cases, Random forest (HAR inputs) in 1/6 cases, Gradient boosting (HAR inputs) in 1/6 cases, HAR + extra inputs (linear) in 6/6 cases, Gradient boosting (all inputs) in 1/6 cases.
 - MSE is less clear-cut: the MSE of HAR + extra inputs (linear) relative to HAR is 0.76–0.99 on the NASDAQ Composite, 1.09–1.48 on the S&P 500 (above 1 = worse).
-- 99% VaR with filtered historical simulation, all models: S&P 500: 0/10 fail the Kupiec test and 10/10 fail the independence test (clustered breaches); NASDAQ Composite: 1/10 fail the Kupiec test and 3/10 fail the independence test (clustered breaches).
+- 99% VaR with filtered historical simulation, all models: S&P 500: 0/10 fail the Kupiec test and 9/10 the independence test (2–3 pairs of consecutive breaches), 9/10 the dynamic quantile test, 3/10 the Expected Shortfall test; NASDAQ Composite: 4/10 fail the Kupiec test and 2/10 the independence test (1–4 pairs of consecutive breaches), 6/10 the dynamic quantile test, 0/10 the Expected Shortfall test.
 
 ## QLIKE loss relative to HAR
 
@@ -43,49 +44,64 @@ Out-of-sample period: Jan 2008 – Dec 2018. Target: average Garman–Klass dail
 | HAR + extra inputs (linear) | 0.762 | 0.848 | 0.986 | 1.220 | 1.479 | 1.095 |
 | Gradient boosting (all inputs) | 0.869* | 0.903 | 0.903 | 1.216 | 1.582 | 1.535 |
 
+## Model Confidence Set p-values (QLIKE; 0.10 or more = in the 90% set)
+
+| Model | NASDAQ Composite 1 day | NASDAQ Composite 1 week | NASDAQ Composite 1 month | S&P 500 1 day | S&P 500 1 week | S&P 500 1 month |
+|---|---|---|---|---|---|---|
+| Historical mean (1 year) | 0.000 | 0.000 | 0.017 | 0.000 | 0.001 | 0.025 |
+| EWMA (RiskMetrics) | 0.001 | 0.002 | 0.082 | 0.000 | 0.004 | 0.079 |
+| GARCH(1,1) | 0.000 | 0.002 | 0.295 | 0.000 | 0.008 | 0.658 |
+| GJR-GARCH (asymmetric) | 0.001 | 0.013 | 0.295 | 0.016 | 0.203 | 0.658 |
+| HAR (Corsi 2009) | 0.000 | 0.000 | 0.242 | 0.000 | 0.006 | 0.658 |
+| HAR (log) | 0.001 | 0.001 | 0.499 | 0.001 | 0.003 | 0.573 |
+| Random forest (HAR inputs) | 0.002 | 0.001 | 0.151 | 0.016 | 0.034 | 0.079 |
+| Gradient boosting (HAR inputs) | 0.001 | 0.001 | 0.138 | 0.009 | 0.034 | 0.048 |
+| HAR + extra inputs (linear) | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Gradient boosting (all inputs) | 0.006 | 0.013 | 0.211 | 0.016 | 0.027 | 0.040 |
+
 * significantly better than HAR, † significantly worse (5%).
 
 ## 99% one-day Value-at-Risk backtest
 
-| Asset | Model | Method | Breaches / days | Rate (target 1%) | Kupiec p | Independence p |
-|---|---|---|---|---|---|---|
-| S&P 500 | Historical mean (1 year) | Normal | 54/2518 | 2.14% | 0.000 | 0.001 |
-| S&P 500 | Historical mean (1 year) | Filtered historical | 29/2518 | 1.15% | 0.455 | 0.004 |
-| S&P 500 | EWMA (RiskMetrics) | Normal | 45/2518 | 1.79% | 0.000 | 0.009 |
-| S&P 500 | EWMA (RiskMetrics) | Filtered historical | 27/2518 | 1.07% | 0.719 | 0.002 |
-| S&P 500 | GARCH(1,1) | Normal | 51/2518 | 2.03% | 0.000 | 0.106 |
-| S&P 500 | GARCH(1,1) | Filtered historical | 27/2518 | 1.07% | 0.719 | 0.002 |
-| S&P 500 | GJR-GARCH (asymmetric) | Normal | 61/2518 | 2.42% | 0.000 | 0.257 |
-| S&P 500 | GJR-GARCH (asymmetric) | Filtered historical | 28/2518 | 1.11% | 0.579 | 0.039 |
-| S&P 500 | HAR (Corsi 2009) | Normal | 32/2518 | 1.27% | 0.190 | 0.007 |
-| S&P 500 | HAR (Corsi 2009) | Filtered historical | 25/2518 | 0.99% | 0.971 | 0.001 |
-| S&P 500 | HAR (log) | Normal | 39/2518 | 1.55% | 0.010 | 0.024 |
-| S&P 500 | HAR (log) | Filtered historical | 27/2518 | 1.07% | 0.719 | 0.033 |
-| S&P 500 | Random forest (HAR inputs) | Normal | 25/2518 | 0.99% | 0.971 | 0.001 |
-| S&P 500 | Random forest (HAR inputs) | Filtered historical | 23/2518 | 0.91% | 0.658 | 0.001 |
-| S&P 500 | Gradient boosting (HAR inputs) | Normal | 28/2518 | 1.11% | 0.579 | 0.003 |
-| S&P 500 | Gradient boosting (HAR inputs) | Filtered historical | 20/2518 | 0.79% | 0.282 | 0.000 |
-| S&P 500 | HAR + extra inputs (linear) | Normal | 53/2518 | 2.10% | 0.000 | 0.129 |
-| S&P 500 | HAR + extra inputs (linear) | Filtered historical | 24/2518 | 0.95% | 0.812 | 0.020 |
-| S&P 500 | Gradient boosting (all inputs) | Normal | 29/2518 | 1.15% | 0.455 | 0.045 |
-| S&P 500 | Gradient boosting (all inputs) | Filtered historical | 19/2518 | 0.75% | 0.196 | 0.007 |
-| NASDAQ Composite | Historical mean (1 year) | Normal | 59/2518 | 2.34% | 0.000 | 0.061 |
-| NASDAQ Composite | Historical mean (1 year) | Filtered historical | 36/2518 | 1.43% | 0.042 | 0.001 |
-| NASDAQ Composite | EWMA (RiskMetrics) | Normal | 52/2518 | 2.07% | 0.000 | 0.025 |
-| NASDAQ Composite | EWMA (RiskMetrics) | Filtered historical | 34/2518 | 1.35% | 0.094 | 0.086 |
-| NASDAQ Composite | GARCH(1,1) | Normal | 55/2518 | 2.18% | 0.000 | 0.156 |
-| NASDAQ Composite | GARCH(1,1) | Filtered historical | 32/2518 | 1.27% | 0.190 | 0.067 |
-| NASDAQ Composite | GJR-GARCH (asymmetric) | Normal | 56/2518 | 2.22% | 0.000 | 0.524 |
-| NASDAQ Composite | GJR-GARCH (asymmetric) | Filtered historical | 30/2518 | 1.19% | 0.349 | 0.371 |
-| NASDAQ Composite | HAR (Corsi 2009) | Normal | 33/2518 | 1.31% | 0.135 | 0.076 |
-| NASDAQ Composite | HAR (Corsi 2009) | Filtered historical | 28/2518 | 1.11% | 0.579 | 0.320 |
-| NASDAQ Composite | HAR (log) | Normal | 44/2518 | 1.75% | 0.001 | 0.231 |
-| NASDAQ Composite | HAR (log) | Filtered historical | 34/2518 | 1.35% | 0.094 | 0.483 |
-| NASDAQ Composite | Random forest (HAR inputs) | Normal | 39/2518 | 1.55% | 0.010 | 0.024 |
-| NASDAQ Composite | Random forest (HAR inputs) | Filtered historical | 29/2518 | 1.15% | 0.455 | 0.045 |
-| NASDAQ Composite | Gradient boosting (HAR inputs) | Normal | 44/2518 | 1.75% | 0.001 | 0.047 |
-| NASDAQ Composite | Gradient boosting (HAR inputs) | Filtered historical | 30/2518 | 1.19% | 0.349 | 0.005 |
-| NASDAQ Composite | HAR + extra inputs (linear) | Normal | 49/2518 | 1.95% | 0.000 | 0.339 |
-| NASDAQ Composite | HAR + extra inputs (linear) | Filtered historical | 28/2518 | 1.11% | 0.579 | 0.320 |
-| NASDAQ Composite | Gradient boosting (all inputs) | Normal | 42/2518 | 1.67% | 0.002 | 0.195 |
-| NASDAQ Composite | Gradient boosting (all inputs) | Filtered historical | 26/2518 | 1.03% | 0.870 | 0.272 |
+| Asset | Model | Method | Breaches / days | Rate (target 1%) | Kupiec p | Consecutive pairs | Independence p | Dynamic quantile p | ES p |
+|---|---|---|---|---|---|---|---|---|---|
+| S&P 500 | Historical mean (1 year) | Normal | 73/2768 | 2.64% | 0.000 | 7 | 0.003 | 0.000 | 0.000 |
+| S&P 500 | Historical mean (1 year) | Filtered historical | 28/2768 | 1.01% | 0.951 | 2 | 0.032 | 0.000 | 0.123 |
+| S&P 500 | EWMA (RiskMetrics) | Normal | 53/2768 | 1.91% | 0.000 | 4 | 0.021 | 0.000 | 0.000 |
+| S&P 500 | EWMA (RiskMetrics) | Filtered historical | 35/2768 | 1.26% | 0.179 | 3 | 0.009 | 0.004 | 0.041 |
+| S&P 500 | GARCH(1,1) | Normal | 65/2768 | 2.35% | 0.000 | 4 | 0.086 | 0.000 | 0.000 |
+| S&P 500 | GARCH(1,1) | Filtered historical | 30/2768 | 1.08% | 0.662 | 3 | 0.004 | 0.005 | 0.074 |
+| S&P 500 | GJR-GARCH (asymmetric) | Normal | 73/2768 | 2.64% | 0.000 | 3 | 0.461 | 0.000 | 0.000 |
+| S&P 500 | GJR-GARCH (asymmetric) | Filtered historical | 33/2768 | 1.19% | 0.324 | 2 | 0.063 | 0.060 | 0.293 |
+| S&P 500 | HAR (Corsi 2009) | Normal | 49/2768 | 1.77% | 0.000 | 3 | 0.066 | 0.006 | 0.000 |
+| S&P 500 | HAR (Corsi 2009) | Filtered historical | 21/2768 | 0.76% | 0.183 | 2 | 0.009 | 0.023 | 0.130 |
+| S&P 500 | HAR (log) | Normal | 50/2768 | 1.81% | 0.000 | 3 | 0.074 | 0.000 | 0.000 |
+| S&P 500 | HAR (log) | Filtered historical | 24/2768 | 0.87% | 0.472 | 2 | 0.017 | 0.033 | 0.033 |
+| S&P 500 | Random forest (HAR inputs) | Normal | 40/2768 | 1.45% | 0.027 | 3 | 0.021 | 0.000 | 0.000 |
+| S&P 500 | Random forest (HAR inputs) | Filtered historical | 26/2768 | 0.94% | 0.746 | 3 | 0.001 | 0.006 | 0.206 |
+| S&P 500 | Gradient boosting (HAR inputs) | Normal | 43/2768 | 1.55% | 0.007 | 3 | 0.032 | 0.009 | 0.000 |
+| S&P 500 | Gradient boosting (HAR inputs) | Filtered historical | 23/2768 | 0.83% | 0.357 | 2 | 0.014 | 0.029 | 0.170 |
+| S&P 500 | HAR + extra inputs (linear) | Normal | 64/2768 | 2.31% | 0.000 | 3 | 0.259 | 0.000 | 0.000 |
+| S&P 500 | HAR + extra inputs (linear) | Filtered historical | 30/2768 | 1.08% | 0.662 | 2 | 0.043 | 0.028 | 0.037 |
+| S&P 500 | Gradient boosting (all inputs) | Normal | 47/2768 | 1.70% | 0.001 | 3 | 0.053 | 0.004 | 0.000 |
+| S&P 500 | Gradient boosting (all inputs) | Filtered historical | 26/2768 | 0.94% | 0.746 | 2 | 0.023 | 0.047 | 0.242 |
+| NASDAQ Composite | Historical mean (1 year) | Normal | 73/2768 | 2.64% | 0.000 | 5 | 0.056 | 0.000 | 0.000 |
+| NASDAQ Composite | Historical mean (1 year) | Filtered historical | 40/2768 | 1.45% | 0.027 | 4 | 0.002 | 0.000 | 0.170 |
+| NASDAQ Composite | EWMA (RiskMetrics) | Normal | 58/2768 | 2.10% | 0.000 | 4 | 0.039 | 0.000 | 0.000 |
+| NASDAQ Composite | EWMA (RiskMetrics) | Filtered historical | 47/2768 | 1.70% | 0.001 | 3 | 0.053 | 0.001 | 0.128 |
+| NASDAQ Composite | GARCH(1,1) | Normal | 65/2768 | 2.35% | 0.000 | 3 | 0.278 | 0.000 | 0.000 |
+| NASDAQ Composite | GARCH(1,1) | Filtered historical | 42/2768 | 1.52% | 0.011 | 2 | 0.164 | 0.003 | 0.623 |
+| NASDAQ Composite | GJR-GARCH (asymmetric) | Normal | 68/2768 | 2.46% | 0.000 | 2 | 0.800 | 0.000 | 0.000 |
+| NASDAQ Composite | GJR-GARCH (asymmetric) | Filtered historical | 36/2768 | 1.30% | 0.129 | 2 | 0.090 | 0.030 | 0.680 |
+| NASDAQ Composite | HAR (Corsi 2009) | Normal | 52/2768 | 1.88% | 0.000 | 2 | 0.354 | 0.001 | 0.000 |
+| NASDAQ Composite | HAR (Corsi 2009) | Filtered historical | 31/2768 | 1.12% | 0.534 | 1 | 0.360 | 0.014 | 0.347 |
+| NASDAQ Composite | HAR (log) | Normal | 58/2768 | 2.10% | 0.000 | 3 | 0.161 | 0.000 | 0.001 |
+| NASDAQ Composite | HAR (log) | Filtered historical | 40/2768 | 1.45% | 0.027 | 1 | 0.609 | 0.059 | 0.394 |
+| NASDAQ Composite | Random forest (HAR inputs) | Normal | 52/2768 | 1.88% | 0.000 | 3 | 0.091 | 0.000 | 0.000 |
+| NASDAQ Composite | Random forest (HAR inputs) | Filtered historical | 35/2768 | 1.26% | 0.179 | 2 | 0.080 | 0.053 | 0.293 |
+| NASDAQ Composite | Gradient boosting (HAR inputs) | Normal | 57/2768 | 2.06% | 0.000 | 3 | 0.147 | 0.000 | 0.000 |
+| NASDAQ Composite | Gradient boosting (HAR inputs) | Filtered historical | 37/2768 | 1.34% | 0.090 | 3 | 0.013 | 0.014 | 0.350 |
+| NASDAQ Composite | HAR + extra inputs (linear) | Normal | 59/2768 | 2.13% | 0.000 | 2 | 0.532 | 0.000 | 0.000 |
+| NASDAQ Composite | HAR + extra inputs (linear) | Filtered historical | 37/2768 | 1.34% | 0.090 | 1 | 0.521 | 0.089 | 0.280 |
+| NASDAQ Composite | Gradient boosting (all inputs) | Normal | 52/2768 | 1.88% | 0.000 | 2 | 0.354 | 0.005 | 0.000 |
+| NASDAQ Composite | Gradient boosting (all inputs) | Filtered historical | 32/2768 | 1.16% | 0.421 | 1 | 0.385 | 0.250 | 0.156 |
