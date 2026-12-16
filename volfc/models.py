@@ -65,12 +65,19 @@ class _GarchBase(Forecaster):
             warnings.simplefilter("ignore")
             self.res = self.model.fit(last_obs=self._next(returns, self.end), disp="off")
         # Squared close-to-close returns and the Garman-Klass proxy differ in scale (overnight gaps etc.),
-        # so map the GARCH forecast onto the target with one scale factor fitted on the training window only.
-        fit_var = self.res.conditional_volatility.dropna() ** 2 / 1e4
-        y = train["target"].reindex(fit_var.index).dropna()
-        f = fit_var.reindex(y.index)
-        self.scale = float((f * y).sum() / (f * f).sum())
+        # so map the GARCH forecast onto the target with one scale factor fitted on the training window only:
+        # mean target / mean forecast, using forecasts of the same horizon as the target.
+        f = self._raw_forecast(train.index, horizon)
+        ok = np.isfinite(f)
+        self.scale = float(train["target"].to_numpy()[ok].mean() / f[ok].mean())
         return self
+
+    def _raw_forecast(self, index, horizon):
+        """Average variance over the next `horizon` days, forecast at the close of each day in `index`."""
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            fc = self.res.forecast(horizon=horizon, start=index[0], reindex=False, method="analytic")
+        return fc.variance.reindex(index).mean(axis=1).to_numpy() / 1e4
 
     @staticmethod
     def _next(returns, date):
@@ -78,11 +85,7 @@ class _GarchBase(Forecaster):
         return returns.index[min(idx + 1, len(returns) - 1)]
 
     def predict(self, test, returns, horizon):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            fc = self.res.forecast(horizon=horizon, start=test.index[0], reindex=False, method="analytic")
-        var = fc.variance.reindex(test.index).mean(axis=1).to_numpy() / 1e4
-        return self.scale * var
+        return self.scale * self._raw_forecast(test.index, horizon)
 
 
 class GARCH(_GarchBase):

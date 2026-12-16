@@ -38,7 +38,7 @@ def _vs(ratio: float, other: str) -> str:
     return f"{pct:.1f}% lower loss than {other}" if pct >= 0 else f"{-pct:.1f}% higher loss than {other}"
 
 
-def headline(scores: pd.DataFrame) -> list[str]:
+def headline(scores: pd.DataFrame, var: pd.DataFrame, pairs: pd.DataFrame) -> list[str]:
     """Plain-English findings, computed from the numbers (not hard-coded). Averages are over assets and horizons."""
     q = scores.groupby("model").qlike_vs_har.mean().reindex(ORDER)
     best = q.drop(BENCHMARK).idxmin()
@@ -60,16 +60,30 @@ def headline(scores: pd.DataFrame) -> list[str]:
                      ", ".join(f"{m} in {k}/{n_cases} cases" for m, k in by.items()) + ".")
     else:
         lines.append("No model beats HAR significantly (Diebold–Mariano, QLIKE, 5%) in any case.")
+    direct = []
+    for (a, b), g in pairs.groupby(["model", "against"], sort=False):
+        better, worse = ((g.p < 0.05) & (g.dm < 0)).sum(), ((g.p < 0.05) & (g.dm > 0)).sum()
+        direct.append(f"{a} vs {b}: better in {better}/{len(g)}, worse in {worse}/{len(g)}")
+    lines.append("Direct tests (Diebold–Mariano, QLIKE, significant at 5%): " + "; ".join(direct) + ".")
+    m = scores[scores.model == best].groupby("asset").mse_vs_har
+    lines.append(f"MSE is less clear-cut: the MSE of {best} relative to HAR is " +
+                 ", ".join(f"{g.min():.2f}–{g.max():.2f} on the {a}" for a, g in m) + " (above 1 = worse).")
+    fhs = var[var.method == "Filtered historical"]
+    tail = []
+    for a, g in fhs.groupby("asset", sort=False):
+        tail.append(f"{a}: {(g.kupiec_p < 0.05).sum()}/{len(g)} fail the Kupiec test and "
+                    f"{(g.independence_p < 0.05).sum()}/{len(g)} fail the independence test (clustered breaches)")
+    lines.append("99% VaR with filtered historical simulation, all models: " + "; ".join(tail) + ".")
     return lines
 
 
-def summary_markdown(scores, var, preds, source) -> str:
+def summary_markdown(scores, var, pairs, preds, source) -> str:
     label = "S&P 500 & NASDAQ, arch bundled data" if source == "bundled" else "Yahoo Finance"
     out = [f"# Volatility forecasting results ({label})",
            "", f"Out-of-sample period: {_period(preds)}. Target: average Garman–Klass daily variance over the next "
            "h days. Loss ratios < 1 = better than HAR. DM = Diebold–Mariano statistic vs HAR "
            "(negative = better), * p<0.05.", "", "## Key findings", ""]
-    out += [f"- {line}" for line in headline(scores)]
+    out += [f"- {line}" for line in headline(scores, var, pairs)]
     for metric, col in (("QLIKE", "qlike_vs_har"), ("MSE", "mse_vs_har")):
         t = _pivot(scores, col)
         p = _pivot(scores, "p_qlike" if metric == "QLIKE" else "p_mse")
@@ -97,15 +111,9 @@ def _tex(s: str) -> str:
     return s.replace("&", r"\&").replace("%", r"\%").replace("–", "--")
 
 
-def write_latex_tables(scores, var, folder: Path) -> None:
-    import re
-    folder.mkdir(parents=True, exist_ok=True)
-    items = [re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", _tex(x)).replace("→", r"$\rightarrow$")
-             for x in headline(scores)]
-    (folder / "findings.tex").write_text("\\begin{itemize}\n" + "".join(f"  \\item {x}\n" for x in items)
-                                         + "\\end{itemize}\n")
-    t = _pivot(scores, "qlike_vs_har")
-    p, d = _pivot(scores, "p_qlike"), _pivot(scores, "dm_qlike")
+def _loss_table(scores, metric: str) -> str:
+    """LaTeX table of the loss relative to HAR; metric is "qlike" or "mse"."""
+    t, p, d = (_pivot(scores, c) for c in (f"{metric}_vs_har", f"p_{metric}", f"dm_{metric}"))
     cols = list(t.columns)
     lines = [r"\begin{tabular}{l" + "c" * len(cols) + "}", r"\toprule",
              " & " + " & ".join(_tex(f"{a.split()[0]} {HORIZON_NAME.get(h, h)}") for a, h in cols) + r" \\",
@@ -122,8 +130,18 @@ def write_latex_tables(scores, var, folder: Path) -> None:
                 v = (r"\textbf{" + v + "}") if d.loc[m, c] < 0 else (v + r"$^\dagger$")
             cells.append(v)
         lines.append(r"\quad " + _tex(m) + " & " + " & ".join(cells) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    (folder / "qlike.tex").write_text("\n".join(lines) + "\n")
+    return "\n".join(lines + [r"\bottomrule", r"\end{tabular}"]) + "\n"
+
+
+def write_latex_tables(scores, var, pairs, folder: Path) -> None:
+    import re
+    folder.mkdir(parents=True, exist_ok=True)
+    items = [re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", _tex(x)).replace("→", r"$\rightarrow$")
+             for x in headline(scores, var, pairs)]
+    (folder / "findings.tex").write_text("\\begin{itemize}\n" + "".join(f"  \\item {x}\n" for x in items)
+                                         + "\\end{itemize}\n")
+    for metric in ("qlike", "mse"):
+        (folder / f"{metric}.tex").write_text(_loss_table(scores, metric))
 
     v = var[var.model.isin([BENCHMARK, "GJR-GARCH (asymmetric)", "HAR + extra inputs (linear)",
                             "Gradient boosting (all inputs)", "EWMA (RiskMetrics)"])]
@@ -186,7 +204,7 @@ def write_figures(scores, preds, folder: Path) -> None:
     ax.invert_yaxis()
     ax.set_xlabel("QLIKE loss relative to HAR (lower = better)", color=INK2)
     ax.set_xlim(min(0.85, q.min().min() - 0.03), max(1.2, q.max().max() + 0.03))
-    ax.legend(frameon=False, fontsize=8, title="horizon", title_fontsize=8, loc="lower right")
+    ax.legend(frameon=False, fontsize=8, title="horizon", title_fontsize=8, loc="upper right")
     _style(ax)
     ax.grid(axis="x", color=GRID, linewidth=0.6)
     ax.grid(axis="y", visible=False)

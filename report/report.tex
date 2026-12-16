@@ -12,7 +12,7 @@
 \title{Is it the model or the information?\\[2pt]
 \large Forecasting stock-index volatility with GARCH, HAR and machine learning}
 \author{Sacha Barnave-Gaffney\\\small EPFL, Computer Science}
-\date{\small November 2026 \quad·\quad code: \texttt{github.com/<username>/vol-forecasting}}
+\date{\small December 2026 \quad$\cdot$\quad code: \href{https://github.com/SachaBarnave-Gaffney/vol-forecasting}{\texttt{github.com/SachaBarnave-Gaffney/vol-forecasting}}}
 
 \begin{document}
 \maketitle
@@ -49,9 +49,10 @@ $y_t^{(h)} = \frac1h\sum_{i=1}^{h}\hat\sigma^2_{t+i}$.
 $\sigma^2_{t+1} = 0.94\,\sigma^2_t + 0.06\,\hat\sigma^2_t$.
 
 \textbf{GARCH family} \citep{bollerslev1986,glosten1993}, fitted on daily returns with Student-$t$ errors:
-$\sigma^2_{t+1} = \omega + (\alpha + \gamma\,\mathbb 1_{r_t<0})\,\varepsilon_t^2 + \beta\,\sigma^2_t$, with
+$\sigma^2_{t+1} = \omega + (\alpha + \gamma\,\mathbf{1}_{\{\varepsilon_t<0\}})\,\varepsilon_t^2 + \beta\,\sigma^2_t$, with
 $\gamma = 0$ for GARCH(1,1). Because squared close-to-close returns and the Garman--Klass measure differ in scale
-(overnight moves), GARCH forecasts are mapped to the target with one scale factor fitted on the training data.
+(overnight moves), GARCH forecasts are mapped to the target with one scale factor, the ratio
+of the mean target to the mean $h$-day forecast on the training data.
 
 \textbf{HAR} \citep{corsi2009}, the standard benchmark of the literature, regresses the target on the variance of
 the last day, week and month:
@@ -62,10 +63,12 @@ in levels (the benchmark of all ratios below) and in logs (log-HAR, with Duan's 
 on the same three log variances and the same log target as log-HAR.
 
 \textbf{Extra inputs:} the quarterly variance, the daily and weekly return, their negative parts (the leverage
-effect, cf.\ \citealp{corsi2012}), the absolute return, the daily range and the overnight gap. They are given both to
+effect, cf.\ \citep{corsi2012}), the absolute return, the daily range and the overnight gap. They are given both to
 a linear log-HAR (ridge) and to gradient boosting.
 
-Hyper-parameters were fixed before looking at the test period; nothing was tuned on it.
+Hyper-parameters were fixed before looking at the test period; nothing was tuned on it. One
+correction was made after a first set of results: the GARCH scale factor was originally fitted on one-day variances at
+every horizon, which penalised GARCH at one month.
 
 \section{Evaluation}
 The test period is January 2008 -- December 2018 (2{,}768 days, including the 2008 crisis, the 2010 flash crash,
@@ -73,8 +76,9 @@ the 2011 euro crisis and the 2015 and 2018 sell-offs). Every model is re-estimat
 target window has ended before the first forecast day, so no forecast uses future information. Forecasts are scored
 with MSE and with QLIKE \citep{patton2011},
 $L(y,f) = y/f - \ln(y/f) - 1$, which remains a valid ranking criterion when the target is a noisy proxy and
-penalises under-estimating risk more than over-estimating it. Differences against HAR are tested with the
-Diebold--Mariano test \citep{diebold1995} using a Newey--West variance.
+penalises under-estimating risk more than over-estimating it. Differences are tested with the
+Diebold--Mariano test \citep{diebold1995} using a Newey--West variance, both against HAR and directly between models that
+differ only in flexibility or only in inputs.
 
 \section{Results}
 \begin{table}[h]
@@ -86,6 +90,25 @@ significantly worse (Diebold--Mariano, 5\%).}
 
 \noindent\textbf{Main findings} (computed automatically from the results):
 \input{tables/findings.tex}
+
+\begin{table}[h]
+\centering\small
+\caption{MSE loss relative to HAR (below 1 = better). Same notation as Table~1.}
+\resizebox{\linewidth}{!}{\input{tables/mse.tex}}
+\end{table}
+
+\noindent\textbf{QLIKE and MSE disagree on the S\&P~500.} There the best QLIKE model, the linear HAR with extra inputs,
+has a higher MSE than HAR at all three horizons, although no difference is statistically significant. MSE is dominated
+by the few days with extreme variance: at the one-day horizon, three days in October and November 2008 account for about
+75\% of the gap. From 2009 on, the same model has a 4\% to 13\% lower MSE than HAR on the S\&P~500, depending on the
+horizon. Its advantage is therefore clear for proportional errors and in normal times, but not for the size of errors at
+the peak of a crisis. GJR-GARCH is the only model
+with a lower MSE than HAR at one day and one week on both indices.
+
+\noindent\textbf{Why do the flexible models lose?} On the S\&P~500 their one-day forecasts are too low on average: 80\%
+(gradient boosting, HAR inputs) and 84\% (random forest) of the mean realised variance, against 96\% for log-HAR. A
+likely reason is that trees cannot extrapolate beyond the values seen in training, and the variance of late 2008 had no
+precedent in the sample. QLIKE penalises such under-estimation heavily.
 
 \begin{figure}[h]
 \centering
@@ -111,16 +134,24 @@ Christoffersen test checks that breaches do not cluster \citep{kupiec1995,christ
 \resizebox{\linewidth}{!}{\input{tables/var.tex}}
 \end{table}
 
+\noindent With normal quantiles most models breach too often. Filtered historical simulation corrects the number of
+breaches, but not their timing: on the S\&P~500 all ten models (five are shown) fail the independence test at 5\%, so
+breaches still cluster. A model can thus pass the Kupiec test and still understate risk in turbulent weeks.
+
 \section{Discussion and limitations}
 The comparison holds the information set fixed, so the two effects can be read separately in Table~1: moving from
 HAR to log-HAR, from log-HAR to the flexible models with the same inputs, and from log-HAR to the models with extra
-inputs. The study has clear limits: two US indices only, a range-based daily proxy instead of intraday realised
+inputs. The study has clear limits: two US indices only, whose
+daily returns have a correlation of 0.89, so the six cases are not independent evidence; a range-based daily proxy instead of intraday realised
 variance (before 2007 the S\&P~500 open often equals the previous close, which makes the estimator rely more on the
-range), one fixed set of hyper-parameters, and quarterly rather than daily re-estimation. Natural next steps are
+range), one fixed set of hyper-parameters, a bias correction for gradient boosting
+that relies on in-sample residuals, and quarterly rather than daily re-estimation. Natural next steps are
 intraday realised variance, more asset classes (the code can download any Yahoo Finance ticker) and the Model
 Confidence Set to compare all models jointly.
 
-\begin{thebibliography}{99}\small
+\paragraph{Acknowledgement.} Claude Code (Anthropic)  was used to help with coding and general review.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1pt}
 \bibitem{bollerslev1986} T.~Bollerslev. Generalized autoregressive conditional heteroskedasticity. \emph{J.\ Econometrics}, 31:307--327, 1986.
 \bibitem{breiman2001} L.~Breiman. Random forests. \emph{Machine Learning}, 45:5--32, 2001.
 \bibitem{christoffersen1998} P.~Christoffersen. Evaluating interval forecasts. \emph{Int.\ Economic Review}, 39:841--862, 1998.

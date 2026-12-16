@@ -1,0 +1,20 @@
+\begin{tabular}{lcccccc}
+\toprule
+ & NASDAQ 1 day & NASDAQ 1 week & NASDAQ 1 month & S\&P 1 day & S\&P 1 week & S\&P 1 month \\
+\midrule
+\multicolumn{7}{l}{\textit{Benchmarks}} \\
+\quad Historical mean (1 year) & 1.520$^\dagger$ & 2.007$^\dagger$ & 1.900$^\dagger$ & 1.676$^\dagger$ & 2.277$^\dagger$ & 1.978$^\dagger$ \\
+\quad EWMA (RiskMetrics) & 1.082 & 1.115 & 1.161 & 1.124 & 1.223 & 1.219 \\
+\multicolumn{7}{l}{\textit{Classic econometrics}} \\
+\quad GARCH(1,1) & 1.051 & 1.060 & 1.102 & 1.073 & 1.155 & 1.188 \\
+\quad GJR-GARCH (asymmetric) & 0.975 & 0.941 & 1.053 & 0.948 & 0.963 & 1.114 \\
+\quad HAR (Corsi 2009) & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+\quad HAR (log) & 0.976 & 0.956 & 0.993 & 0.993 & 1.024 & 0.999 \\
+\multicolumn{7}{l}{\textit{Same inputs as HAR}} \\
+\quad Random forest (HAR inputs) & 0.999 & 1.053 & 1.098 & 1.359 & 1.658 & 1.476 \\
+\quad Gradient boosting (HAR inputs) & 1.005 & 1.057 & 1.109 & 1.382 & 1.704 & 1.476 \\
+\multicolumn{7}{l}{\textit{Extra inputs}} \\
+\quad HAR + extra inputs (linear) & 0.762 & 0.848 & 0.986 & 1.220 & 1.479 & 1.095 \\
+\quad Gradient boosting (all inputs) & \textbf{0.869} & 0.903 & 0.903 & 1.216 & 1.582 & 1.535 \\
+\bottomrule
+\end{tabular}

@@ -61,9 +61,9 @@ def load_yahoo(tickers: dict[str, str] | None = None, start: str = "2000-01-01",
     return out
 
 
-def load(source: str = "bundled") -> dict[str, pd.DataFrame]:
+def load(source: str = "bundled", refresh: bool = False) -> dict[str, pd.DataFrame]:
     if source == "bundled":
         return load_bundled()
     if source == "yahoo":
-        return load_yahoo()
+        return load_yahoo(refresh=refresh)
     raise ValueError(f"Unknown source {source!r} (use 'bundled' or 'yahoo')")

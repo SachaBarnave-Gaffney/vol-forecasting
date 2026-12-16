@@ -72,6 +72,23 @@ def score(preds: pd.DataFrame, horizon: int) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+# Direct tests of the two questions: (model a, model b), negative DM = a is better.
+PAIRS = [("Random forest (HAR inputs)", "HAR (log)"),
+         ("Gradient boosting (HAR inputs)", "HAR (log)"),
+         ("HAR + extra inputs (linear)", "HAR (log)"),
+         ("Gradient boosting (all inputs)", "HAR + extra inputs (linear)")]
+
+
+def compare_pairs(preds: pd.DataFrame, horizon: int) -> pd.DataFrame:
+    """Diebold-Mariano tests (QLIKE) between models that differ only in flexibility or only in information."""
+    rows = []
+    for a, b in PAIRS:
+        la, lb = qlike(preds.target, preds[a]), qlike(preds.target, preds[b])
+        dm, p = diebold_mariano(la, lb, horizon)
+        rows.append({"model": a, "against": b, "qlike_ratio": la.mean() / lb.mean(), "dm": dm, "p": p})
+    return pd.DataFrame(rows)
+
+
 # --- Value-at-Risk backtest --------------------------------------------------------------------
 def kupiec(hits: np.ndarray, p: float) -> float:
     """Kupiec (1995) proportion-of-failures test: p-value that the hit rate equals p."""
