@@ -24,7 +24,7 @@ gradient boosting is run twice: with exactly the inputs of the HAR benchmark, an
 held fixed, gradient boosting has a 13\% higher QLIKE loss than a linear model in logs (log-HAR), and is significantly
 worse in all six index--horizon cases. Extra inputs lower the loss of the linear model by 5\% on average (7\% at one day,
 not significant at one month), and past returns account for all of this gain. On 2019--2026 boosting still
-never beats the linear models, but the gap is small and mostly not significant. In a 99\% Value-at-Risk backtest that
+never beats the linear models, but the gap is smaller and mostly not significant. In a 99\% Value-at-Risk backtest that
 includes 2008, normal quantiles fail for every model; filtered historical simulation is much better but breaches remain
 predictable.
 \end{abstract}
@@ -123,7 +123,8 @@ significantly better (5\%).}
 \end{table}
 
 \noindent\textbf{Which information?} Returns and their negative parts alone give the whole gain (Table~2): volatility
-rises after falls in prices, the leverage effect. A longer history (the quarterly variance) adds nothing, so the three
+rises after falls in prices, the leverage effect. The range, absolute return and overnight gap also help on their own (2\%
+to 4\%, significant in all six cases), but all extra inputs together do no better than returns alone. A longer history (the quarterly variance) adds nothing, so the three
 HAR terms already capture the persistence of volatility.
 
 \begin{table}[h]
